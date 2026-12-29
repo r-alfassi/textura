@@ -1,0 +1,10 @@
+{
+  "name": "textura",
+  "version": "0.9.1",
+  "description": "Write content in your brand voice and manage brand material with Textura.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Textura"
+  }
+}
