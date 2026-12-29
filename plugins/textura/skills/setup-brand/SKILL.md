@@ -1,9 +1,9 @@
 ---
 name: setup-brand
 description: >-
-  Set up a business on Textura's brand server, or fill in its brand material.
-  Use when someone wants to add a new business or brand, onboard a client,
-  write or update a business's voice, readers, brand story, published
+  Fill in or update a business's brand material on Textura's brand server.
+  Use when someone wants to set up the material of a business that is already
+  open, onboard a client's brand material, write or update a business's voice, readers, brand story, published
   examples, format notes or method notes, or invite someone to work on a
   business. Works through the plugin's brand connector.
 ---
@@ -34,20 +34,8 @@ Google account), and stop there.
 
 ## Opening a new business
 
-Only a platform admin can open one (`create_business`). Ask, one question at
-a time, for what's missing: the business's name as it writes it, its
-Instagram handle, the language its posts are written in, and the Google
-address of its first owner. Propose the id (short, lowercase latin letters,
-digits and hyphens) and let them change it. Read the four details back in one
-message and open the business only after they say go.
-
-If the tool says they are not an admin, say so in one line; nothing else in
-this section applies to them.
-
-After opening it, say in one line that the owner can now sign in with that
-Google address. While the server's Google sign-in app is in testing mode, the
-admin also has to add that address as a test user in Google Cloud, under
-Google Auth Platform, Audience; say that too.
+Opening a business is the `open-business` skill. If the business isn't on
+the server yet, follow that skill first, then come back here.
 
 ## Filling in the material
 

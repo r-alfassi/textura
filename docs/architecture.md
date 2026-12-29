@@ -40,7 +40,7 @@ A remote MCP server on Cloudflare Workers, Streamable HTTP, stateless.
 | `list_my_businesses`, `get_brand_context` | members |
 | `add_feedback`, `list_feedback`, `log_edit`, `list_lessons`, `set_lesson_status` | members |
 | `save_brand_doc`, `invite_member` | owners of that business |
-| `create_business` | platform admins |
+| `create_business` | platform admins, through the `open-business` skill |
 
 `get_brand_context` returns everything a draft needs in one call, so a skill
 is more likely to read it all before writing. Text from the server is the

@@ -63,7 +63,9 @@ export async function resolveBusiness(db: D1Database, userId: string, requested?
   }
   if (mine.length > 1) {
     throw new AccessError(
-      `This account belongs to several businesses. Pass "business" as one of: ${mine.map((b) => b.id).join(', ')}.`
+      `This account belongs to several businesses. Ask the person once which one this is for, then pass "business" as one of: ${mine
+        .map((b) => `${b.id} (${b.name})`)
+        .join(', ')}.`
     );
   }
   return mine[0];

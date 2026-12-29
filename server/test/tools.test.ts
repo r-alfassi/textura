@@ -132,7 +132,8 @@ describe('brand tools', () => {
     await seedMember('u-manager', 'manager@example.com', 'bakery', 'editor');
     const r = await call('u-manager', 'get_brand_context');
     expect(r.isError).toBe(true);
-    expect(r.text).toContain('gallery');
+    expect(r.text).toContain('gallery (The Gallery)');
+    expect(r.text).toContain('Ask the person once');
     const ok = await call('u-manager', 'get_brand_context', { business: 'bakery' });
     expect(ok.text).toContain('Crusty');
   });
@@ -184,5 +185,13 @@ describe('brand tools', () => {
     expect(again.isError).toBe(true);
     // The admin is not a member of the new business just by opening it.
     expect((await call('u-owner', 'get_brand_context', { business: 'corner-bakery' })).isError).toBe(true);
+  });
+
+  it('says in the business list whether the account is a platform admin', async () => {
+    expect((await call('u-baker', 'list_my_businesses')).text).toContain('not a platform admin');
+    await testEnv.DB.prepare(`INSERT OR IGNORE INTO admins (email) VALUES ('u-baker@example.com')`).run();
+    const r = await call('u-baker', 'list_my_businesses');
+    expect(r.text).toContain('bakery: Bakery (owner)');
+    expect(r.text).toContain('is a platform admin');
   });
 });

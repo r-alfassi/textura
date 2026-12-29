@@ -43,8 +43,9 @@ none of this: no mention of files, modules, tools or steps. Your first
 message is the discovery opening and nothing before it.
 
 - **Several businesses:** if the tool says the account belongs to more than
-  one, ask once which business this is for, in one line, and call it again
-  with `business`.
+  one, ask once which business this is for, in one line, naming them by
+  their names. Then call it again with `business`, and keep that business for
+  the rest of the conversation unless the operator switches.
 - **Not connected:** if the brand connector isn't available or the call fails
   because of sign-in, don't draft in a voice you haven't read. Say in one
   line that the brand material isn't connected yet, and that she can connect

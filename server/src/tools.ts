@@ -82,14 +82,19 @@ export function createMcpServer(env: Env, props: Props): McpServer {
     'list_my_businesses',
     {
       title: 'List my businesses',
-      description: 'The businesses this signed-in account can work on, with its role in each.',
+      description:
+        'The businesses this signed-in account can work on, with its role in each, and whether it is a platform ' +
+        'admin (who can open new businesses).',
       inputSchema: {},
       annotations: { readOnlyHint: true },
     },
     async () => {
-      const mine = await db.memberships(env.DB, props.userId);
-      if (mine.length === 0) return text('This account is not a member of any business yet.');
-      return text(mine.map((b) => `- ${b.id}: ${b.name} (${b.role})`).join('\n'));
+      const [mine, admin] = await Promise.all([db.memberships(env.DB, props.userId), db.isAdmin(env.DB, props.email)]);
+      const adminLine = admin
+        ? 'This account is a platform admin: it can open new businesses.'
+        : 'This account is not a platform admin.';
+      if (mine.length === 0) return text(`This account is not a member of any business yet.\n${adminLine}`);
+      return text([...mine.map((b) => `- ${b.id}: ${b.name} (${b.role})`), adminLine].join('\n'));
     }
   );
 

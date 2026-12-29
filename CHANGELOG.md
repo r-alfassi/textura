@@ -3,6 +3,18 @@
 All notable changes to the Textura plugin and its brand server. Versions
 follow semver and match `version` in `plugins/textura/.claude-plugin/plugin.json`.
 
+## 0.8.0 · 2026-12-29
+
+- New skill `open-business`: a platform admin opens a business from Claude
+  (name, language, owner's Google address, optional Instagram handle, and an
+  id it proposes), reads the details back before opening it, and then hands
+  off to `setup-brand`. Anyone else is told that only an admin can open one.
+  `setup-brand` no longer opens businesses itself.
+- `list_my_businesses` says whether the account is a platform admin.
+- When an account belongs to several businesses, the server's answer names
+  them, and `create-post` asks once which one, by name, and keeps it for the
+  conversation.
+
 ## 0.7.0 · 2026-12-29
 
 - Textura is described as a content machine for many platforms and formats,
