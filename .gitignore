@@ -1,0 +1,5 @@
+.DS_Store
+node_modules/
+server/.wrangler/
+server/seed/*.sql
+server/.dev.vars

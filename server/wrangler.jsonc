@@ -1,0 +1,34 @@
+{
+  // The brand server. Deployed by Cloudflare Workers Builds from this folder
+  // (root directory /server), or with `npx wrangler deploy` from here.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "brand-server",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    // The Worker's address, no trailing slash.
+    "PUBLIC_URL": "https://brand-server.textura.workers.dev"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "brand-server",
+      // From `npx wrangler d1 create brand-server` or the Cloudflare dashboard.
+      "database_id": "80c8bad5-a8cb-4429-8a85-b6ba562bf836",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      // From `npx wrangler kv namespace create OAUTH_KV` or the Cloudflare dashboard.
+      "id": "a6c9bf4e12a14614b8fa95a83ba6d2cd"
+    }
+  ],
+  "observability": { "enabled": true }
+  // Secrets, set with `npx wrangler secret put` (never in this file):
+  // GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+}

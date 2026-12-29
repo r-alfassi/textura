@@ -1,0 +1,27 @@
+{
+  "name": "brand-server",
+  "version": "1.0.0",
+  "description": "Brand server for the content plugin: per-business brand material, feedback and edit logs over MCP.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "seed": "node scripts/build-seed.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.5.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@cloudflare/workers-types": "^5.20261225.1",
+    "typescript": "^7.1.2",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.177.0"
+  },
+  "private": true,
+  "type": "module"
+}

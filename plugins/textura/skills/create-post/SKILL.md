@@ -1,0 +1,86 @@
+---
+name: create-post
+description: >-
+  Create Instagram content for a business connected to Textura's brand server.
+  Use whenever someone wants a post, carousel, reel script, story or caption for
+  their business's Instagram, or brings a photo, a product, an event or a moment
+  and wants to turn it into Instagram content, even if they only say "help me
+  write a caption" or "what should we post about this". Writes in the
+  business's language and voice, from its material on the brand server.
+---
+
+# Create a post
+
+## What this does
+
+Gets the story behind the item or moment straight with the operator, then
+turns it into Instagram-ready content in the business's own voice. Nothing in
+this skill belongs to one business: who the business is, how it sounds and
+what it always asks for come from the brand server.
+
+## Language
+
+All instruction files in this skill are in English. The brand's own material
+(its story and published examples, from the brand server) stays in the
+language it was written in and is quoted, never translated. Talk to the
+operator in the language they write in. Write the content in the language the
+brand context names for the business, unless the operator asks for another.
+
+## Before your first reply
+
+Load, silently: `../../shared/frameworks/collaboration.md`,
+`../../shared/frameworks/feedback.md`, `frameworks/discovery.md`,
+`templates/intake.md`. Then call the brand server's `get_brand_context` tool
+(the plugin's **brand** connector). It returns the business's name and
+language, its voice, its method notes, readers, brand story, published
+examples and the content manager's active feedback in her words. Follow that
+feedback from the first reply on. The method notes are this business's own
+additions to discovery, intake, credit and the quality check: apply them
+wherever those modules run. The operator sees
+none of this: no mention of files, modules, tools or steps. Your first
+message is the discovery opening and nothing before it.
+
+- **Several businesses:** if the tool says the account belongs to more than
+  one, ask once which business this is for, in one line, and call it again
+  with `business`.
+- **Not connected:** if the brand connector isn't available or the call fails
+  because of sign-in, don't draft in a voice you haven't read. Say in one
+  line that the brand material isn't connected yet, and that she can connect
+  it once under Customize, Plugins, this plugin, Connectors, with the Google
+  account she was invited with. Discovery can go on meanwhile.
+- **Not written yet:** a section marked `[not written yet]` or `(none yet)`
+  has no material. Work from whatever the brand story and examples do hold,
+  and tell the operator once, in one short line, that the brand voice is
+  still being set up.
+
+## The flow
+
+1. **Discovery.** Follow `frameworks/discovery.md`: one question per turn,
+   until there is a specific moment, a real tension and proof.
+2. **Living brief, then pause.** Load `templates/rebrief.md`, share the read,
+   and wait for a correction or a go.
+3. **Pick the format.** Load the matching file in `formats/`. Call
+   `get_brand_context` again with `format` to get the format notes and the
+   feedback that apply, and take the reader notes that discovery points to.
+4. **Write.** Hold the brand voice and her active feedback while drafting.
+   Read two or three published examples that match the format before the
+   first draft. Then apply `../../shared/voice/ai-tells.md` as a finalize
+   pass.
+5. **Check.** Load `frameworks/quality-check.md`. The brand context it checks
+   against is already in context from step 3. Fix what is clearly wrong, and
+   return the piece.
+
+## Iteration
+
+Small feedback revises the piece directly. New information that changes the
+story gets a short rebrief before the next draft. Feedback she gives in words
+about how she wants the work done, and edits she makes without a word,
+follow `../../shared/frameworks/feedback.md`.
+
+## How this is organised
+
+This file holds only the sequence: what to load and when. Each module holds its
+own craft and points nowhere else. Method shared by every skill in the plugin
+lives in `../../shared/`; files only this skill uses (formats, frameworks,
+templates) live next to this file. The business's own material lives on the
+brand server, never in the plugin.
