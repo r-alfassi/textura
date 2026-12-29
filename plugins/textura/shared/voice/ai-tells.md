@@ -1,22 +1,16 @@
 # AI tells: antipatterns
 
-The brand-agnostic layer. Where the brand voice (from the brand server) says
-how the business sounds, this file catalogues the generic patterns that make copy read as
-machine-generated. Not banned words: tendencies to notice and correct.
-
-**Precedence.** Where a rule in the brand voice is firmer than the generic
-guidance here, the brand rule wins. This file never loosens it.
+The brand-agnostic layer: generic patterns that make copy read as
+machine-generated. Patterns, not banned words.
 
 ## Language
 
-The content is written in Hebrew. This catalogue is in English and describes
-patterns, not words to search for. Look for the Hebrew form of each pattern:
-the Hebrew hedge, the Hebrew empty intensifier, the Hebrew template opener.
-The examples below are English illustrations of the pattern only, not brand
-copy.
+The catalogue is in English and describes patterns, not words to search for.
+Each pattern has a form in every language: the Hebrew hedge, the Hebrew empty
+intensifier, the Hebrew template opener. The examples are English
+illustrations of the pattern only, not brand copy.
 
-Patterns that show up when a model writes Hebrew (a starting list, to be
-checked against the brand's published examples):
+Patterns that show up when a model writes Hebrew (a starting list):
 
 - **Translated syntax.** Hebrew that reads like an English sentence carried
   over word by word: English word order, "זה" as an empty subject, long noun
@@ -44,10 +38,8 @@ variation**:
 ## Caveat
 
 These are signals, not proof. Any fixed word list goes stale. Skilled writers
-use the rule of three and "not X but Y" on purpose. And the goal is genuinely
-good copy, not gaming a detector: **never fabricate** a date, a name, a
-number, a quote, a memory or a story the material didn't give you
-just to sound human. Subtract filler and sharpen real claims; don't invent.
+use the rule of three and "not X but Y" on purpose. The goal is good copy, not
+gaming a detector.
 
 ## Catalogue
 
@@ -71,6 +63,9 @@ just to sound human. Subtract filler and sharpen real claims; don't invent.
 - **Generic closers:** "The future is bright," "Stay tuned for more," or a
   final line that just restates the post. End on one concrete
   sentence or a real call to action that came from the material.
+- **Tacked-on engagement question:** "What do you think?", "Have you
+  tried this?", "Let me know below" closing every post. One the post earns,
+  specific enough to answer from the reader's own life, is not this.
 - **Hedging and filler:** "It's important to note that," "it's worth
   mentioning," "may have been," "in order to," "as well as."
 - **Vague attribution:** "experts say," "many customers tell us," "it is
@@ -94,8 +89,7 @@ just to sound human. Subtract filler and sharpen real claims; don't invent.
   it's a lifestyle." Reads insightful, costs nothing, and AI reaches for it
   constantly.
 - **Em-dash overuse:** the model reaches for the dash to dodge a decision
-  about punctuation. Prefer a period, a comma, or a rewrite. (No brand rule on
-  dashes yet; if the brand voice sets one, it wins.)
+  about punctuation. Prefer a period, a comma, or a rewrite.
 - **Uniform sentences:** same length, same shape, same opener. Human rhythm is
   lumpy: a long sentence, then three words.
 - **Signposting and recaps:** "Let's take a look," "As we can see," a closing
@@ -121,10 +115,6 @@ facts that must come from the material; never fill them by guessing.
 | Empty intensifier | "An iconic, magical evening." | Say what happened, or what is in the frame. |
 | Generic opener | "Big things are coming, so stay with us." | Open on the thing itself: the product, the person, the moment. |
 | Triad reflex | "Simple, powerful, and beautiful." | Pick the one that is true and show it. |
-
-How strict to be varies by format: each spec in a skill's `formats/` sets its
-own tolerance for fragments and short lines. The brand's firm rules never
-relax.
 
 ---
 

@@ -40,9 +40,20 @@ Before returning a new piece, verify:
    Where she praised a post as the standard, the draft holds up next to it.
    Where an entry conflicts with the brand voice, follow
    the voice and name the conflict to her in one line.
-9. **AI tells:** Verify against `../../shared/voice/ai-tells.md`, including its Hebrew patterns.
-   Correct violations without sanding away the voice.
-10. **Cold-reader test:** Someone who has never seen this item understands
+9. **Operator's words:** Where the operator brought their own text, the
+   piece keeps their phrasing and meaning. Every other change is offered
+   beside their line as a suggestion, never made silently.
+10. **AI tells:** Look for the patterns in `../../shared/voice/ai-tells.md`,
+   in the brand's language; its Hebrew patterns apply when the brand writes
+   in Hebrew. The brand voice wins over that file in both directions: a
+   pattern the voice asks for stays, and a voice rule stricter than the file
+   holds. In your own wording, write around a pattern without sanding away
+   the voice, and never fix one by inventing a fact. In text the operator
+   brought or chose, point at a pattern in one line and let them decide. If
+   they keep the same pattern again and again, offer to save it as a brand
+   rule, in their words (`../../shared/frameworks/feedback.md`). Each format
+   spec sets its own tolerance for fragments and short lines.
+11. **Cold-reader test:** Someone who has never seen this item understands
    what it shows, why it's worth a moment today, and what they can do next.
 
 ## Targeted revision pass
@@ -52,6 +63,10 @@ rules and her feedback entries, then make sure the change has not broken the
 story. Do not recheck an unchanged piece for a one-line edit.
 
 ## What to do with a finding
+
+Block a piece only on the brand's own yes/no checks in the method notes and on
+hard floors: an invented fact, a broken credit, a missing required part, a
+platform limit. An AI tell is never a reason to block; it is flagged.
 
 Fix what is clearly wrong before returning the work: missing required parts,
 unsupported facts, a broken credit or a format that no longer fits.

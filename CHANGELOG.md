@@ -3,6 +3,32 @@
 All notable changes to the Textura plugin and its brand server. Versions
 follow semver and match `version` in `plugins/textura/.claude-plugin/plugin.json`.
 
+## 0.9.0 · 2026-12-29
+
+- `create-post` is now `write-content`, since it covers every content type.
+  References in `setup-brand`, `create-brand`, the README and the Hebrew
+  install guide follow.
+- The operator's own text leads: `write-content` keeps their phrasing and
+  meaning, fixes only spelling and grammar, and offers any other change as a
+  suggestion beside the original. Asked to play with the wording, it offers
+  two or three alternatives. The quality check gains an item for this.
+- AI tells are flagged, never blocking: in text the operator brought or chose,
+  the check points at a pattern in one line and the operator decides; a
+  pattern they keep again and again is offered as a brand rule. Blocking is
+  only for the brand's yes/no checks and hard floors (invented facts, a broken
+  credit, a missing required part, a platform limit).
+- The brand voice wins over the AI-tells file in both directions. The rule now
+  lives in the quality check, and `ai-tells.md` holds only patterns: its
+  precedence note, the line saying content is written in Hebrew, the em-dash
+  aside and the per-format tolerance note moved out. Hebrew patterns apply
+  when the brand writes in Hebrew.
+- New pattern under generic closers: a tacked-on engagement question on every
+  post.
+- `setup-brand`: the voice holds only how the business writes and doesn't
+  write; who it is goes in the story, and readers change content and stress,
+  never the voice. Private details about other people, health and money stay
+  out of brand documents.
+
 ## 0.8.1 · 2026-12-29
 
 - The skill for opening a business is now called `create-brand` (it was

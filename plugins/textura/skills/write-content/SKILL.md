@@ -1,7 +1,7 @@
 ---
-name: create-post
+name: write-content
 description: >-
-  Create content for a business connected to Textura's brand server, on the
+  Write content for a business connected to Textura's brand server, on the
   platforms and formats in the plugin (Instagram first: feed post, carousel,
   reel, story). Use whenever someone wants a post, carousel, reel script,
   story or caption for their business, or brings a photo, a product, an
@@ -10,7 +10,7 @@ description: >-
   business's language and voice, from its material on the brand server.
 ---
 
-# Create a post
+# Write content
 
 ## What this does
 
@@ -71,10 +71,15 @@ message is the discovery opening and nothing before it.
    the reader notes that discovery points to. A file marked `STATUS:
    placeholder` has no spec yet: work from the shared method and the brand's
    material, and don't present guesses about the platform as its rules.
-4. **Write.** Hold the brand voice and her active feedback while drafting.
-   Read two or three published examples that match the format before the
-   first draft. Then apply `../../shared/voice/ai-tells.md` as a finalize
-   pass.
+4. **Write.** When the operator brought their own text, it leads: keep
+   their phrasing and meaning and fix only spelling and grammar. Offer any
+   other change as a suggestion beside the original, never as a silent
+   rewrite. When they ask to play with the wording, offer two or three
+   alternatives and let them choose. Otherwise, hold the brand voice and her
+   active feedback while drafting, and read two or three published examples
+   that match the format before the first draft. Either way, go over the
+   wording against `../../shared/voice/ai-tells.md` as the quality check
+   describes.
 5. **Check.** Load `frameworks/quality-check.md`, and run the format's
    checklist again. The brand context it checks against is already in context
    from step 3. Fix what is clearly wrong, and

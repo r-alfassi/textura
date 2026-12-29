@@ -13,7 +13,7 @@ description: >-
 ## What this does
 
 Puts a new business on the brand server, with its first owner invited, so
-that `setup-brand` can fill in its material and `create-post` can write for
+that `setup-brand` can fill in its material and `write-content` can write for
 it.
 
 ## Language

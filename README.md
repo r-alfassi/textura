@@ -58,7 +58,7 @@ plugins/textura/
     frameworks/ (EN)                   collaboration, feedback
     platforms/  (EN)                   one folder per platform: platform.md + one file per format
       instagram/                       feed post, carousel, reel, story
-  skills/create-post/                  write a piece: discovery, rebrief, platform route, check
+  skills/write-content/                write a piece: discovery, rebrief, platform route, check
   skills/create-brand/                 create a brand and invite its owner (platform admins)
   skills/setup-brand/                  fill in a business's material, invite people
 server/                                brand server (Cloudflare Workers, D1, KV)
