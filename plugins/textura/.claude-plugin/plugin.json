@@ -1,8 +1,15 @@
 {
   "name": "textura",
   "displayName": "Textura",
-  "version": "0.6.0",
-  "description": "A content machine for Instagram. Turns a photo, a product or a moment into posts in a business's own voice. Each business's voice, examples and feedback live on Textura's brand server.",
-  "author": { "name": "Roey Alfassi" },
-  "keywords": ["instagram", "content", "brand voice"]
+  "version": "0.7.0",
+  "description": "A content machine for many platforms and formats, starting with Instagram. Turns a photo, a product, an event or an idea into content in a business's own voice. Each business's voice, examples and feedback live on Textura's brand server.",
+  "author": {
+    "name": "Roey Alfassi"
+  },
+  "keywords": [
+    "content",
+    "brand voice",
+    "social media",
+    "instagram"
+  ]
 }

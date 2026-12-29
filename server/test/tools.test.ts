@@ -100,8 +100,8 @@ describe('brand tools', () => {
   it('keeps edit lessons as hypotheses until confirmed', async () => {
     const logged = await call('u-manager', 'log_edit', {
       draft_ref: 'carousel 2026-12-29',
-      before: 'איך מרגרינה הפכה לכוכבת?',
-      after: 'מרגרינה, 1954.',
+      before: 'איך הכול התחיל?',
+      after: 'ככה הכול התחיל.',
       lesson: 'Maybe she prefers a statement opening.',
     });
     const id = Number(logged.text.match(/lesson (\d+)/)![1]);

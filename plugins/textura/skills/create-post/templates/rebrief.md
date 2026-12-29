@@ -19,7 +19,7 @@ not a list of marketing labels. Write it in the operator's language.
    though we know it.
 5. **What I'm assuming:** Anything missing that could change the work.
 6. **What we'll make next:** The format (and for a carousel or reel, a rough
-   shape: how many slides, past and present pairs, the series it belongs to).
+   shape: how many slides or scenes, and the series it belongs to if any).
 
 Close by inviting a correction or a go.
 

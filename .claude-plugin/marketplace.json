@@ -1,14 +1,16 @@
 {
   "name": "textura",
-  "owner": { "name": "Roey Alfassi" },
+  "owner": {
+    "name": "Roey Alfassi"
+  },
   "metadata": {
-    "description": "Marketplace for Textura, a content machine for Instagram."
+    "description": "Marketplace for Textura, a content machine for many platforms and formats."
   },
   "plugins": [
     {
       "name": "textura",
       "source": "./plugins/textura",
-      "description": "Content machine for Instagram: intake conversation, living brief, format-specific drafts and a quality check, with each business's material on Textura's brand server."
+      "description": "Content machine for many platforms and formats, starting with Instagram: intake conversation, living brief, platform and format specs, drafts and a quality check, with each business's material on Textura's brand server."
     }
   ]
 }

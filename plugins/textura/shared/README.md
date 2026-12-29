@@ -9,6 +9,7 @@ plugin root.
 | Folder | Language | What it holds |
 | --- | --- | --- |
 | `voice/` | English | `ai-tells.md`: generic machine-writing antipatterns, with Hebrew notes |
+| `platforms/` | English | One folder per platform (Instagram first), with `platform.md` and one file per format. `README.md` says what a spec holds, its route and checklist, and how a brand changes it |
 | `frameworks/` | English | `collaboration.md`: how every skill works with the operator. `feedback.md`: how her feedback and edits are saved on the brand server |
 
 No business's own material lives in the plugin. Voice, readers, brand story,

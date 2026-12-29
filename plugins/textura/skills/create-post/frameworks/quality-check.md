@@ -29,8 +29,9 @@ Before returning a new piece, verify:
    the brief or the method notes say otherwise. Run every check the method
    notes add.
 5. **Reader fit:** The reader changes the structure, not just the wording.
-6. **Format completeness:** The piece meets everything the format spec
-   requires (slides, on-screen text, caption, hashtags).
+6. **Format completeness:** The piece meets everything the platform and
+   format specs require (for example slides, on-screen text, caption,
+   hashtags), and passes the format's checklist.
 7. **Voice:** Test the draft against the brand voice in the brand context. Its point of view and
    warmth must survive beyond a line that only follows the rules.
 8. **Her feedback:** The draft follows every active feedback entry in the

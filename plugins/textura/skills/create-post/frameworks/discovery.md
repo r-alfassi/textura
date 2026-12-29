@@ -13,13 +13,14 @@ Your first message is short: a one-line reflection of what the operator
 actually said, then **one question**: the highest-value gap in what they've
 told you. Nothing before it, nothing padding it.
 
-- **Reflect only what is in their words.** If they say "the photo from the
-  old box in the back room", say that back. Do not guess the year, who made it
+- **Reflect only what is in their words.** If they say "the photo from last
+  week's workshop", say that back. Do not guess the year, who made it
   or what is in the frame. When you don't know something the operator holds, ask
   open and wait: a list of guesses makes them correct you instead of tell you.
 - **Ask the biggest gap, one question:**
-  - Only a subject ("a post about the old cinema") → what item we are working
-    from: which photo, product or moment, and what is in it.
+  - Only a subject ("a post about our anniversary") → what item we are
+    working from: which photo, product, event, offer or idea, and what is in
+    it.
   - Item named, no story → what the story behind it is: who, where, when, what
     was happening.
   - Item and story both given → skip straight to the first grill question (see
@@ -52,9 +53,9 @@ item, the people and place in it, the moment it captures, why it matters
 today, what we know for sure about it, and what the reader can do next.
 Reflect the read back plainly: "Here's what we're working with."
 
-**Read the reader out of the story.** A photo of a place that hosted
-families every summer speaks to people who were there; a new product on the
-shelf speaks to people who need it now. You don't ask, you hear it, and carry
+**Read the reader out of the story.** A photo from last year's event speaks
+to people who were there; a new product on the shelf speaks to people who
+need it now. You don't ask, you hear it, and carry
 it as the primary reader.
 
 - **If the operator names the reader, that is the read.** Don't second-guess
@@ -66,14 +67,14 @@ it as the primary reader.
 
 ### Grill the story
 
-Don't take the first answer. "A nice photo of the street" is not a story
+Don't take the first answer. "A nice photo of the team" is not a story
 yet. Interrogate it, **one question per turn**, then wait, until the story has
 all four:
 
 | What's missing | The question that hardens it |
 | --- | --- |
 | **The item, exactly** | "Which one is it, and what's in it?" For a product: what it is, made from what, and what it costs if we will say. Add the details the business's method notes always ask for, such as a credit. |
-| **The story behind it** | "What was happening there when this was taken?" A specific scene, person or detail, not "the old days." |
+| **The story behind it** | "What was happening there when this was taken?" A specific scene, person or detail, not "a great day." |
 | **The bridge to now** | "Why this one, now? What date or event does it connect to, what has changed since, or what does it remind people of?" |
 | **The invitation** | "What do we want people to do after reading: share a memory, reply, come by, order?" Get a clear answer or an explicit "nothing, just the story." |
 

@@ -60,38 +60,38 @@ just to sound human. Subtract filler and sharpen real claims; don't invent.
   one-of-a-kind, unforgettable. They sound warm and carry no information.
 - **Copula avoidance:** "serves as," "stands as," "acts as," "boasts,"
   "features," "offers," "represents," "marks" in place of plain *is* / *has*.
-  "This photo serves as a window into the past" → "This is [street], [year],
-  photographed by [photographer]." (Fill the brackets only from the material.)
+  "This launch serves as a turning point for the team" → "On [date] we
+  shipped [feature] to [who]." (Fill the brackets only from the material.)
 
 ### Phrasing
 
-- **Generic openers:** "Step back in time," "In a world that moves so fast,"
-  "There's something special about old photos." If the first sentence would
+- **Generic openers:** "In a world that moves so fast," "We all know the
+  feeling," "There's something special about a good morning coffee." If the first sentence would
   fit any other account like this one, cut it.
-- **Generic closers:** "Some things never change," "The past is always with
-  us," or a final line that just restates the post. End on one concrete
+- **Generic closers:** "The future is bright," "Stay tuned for more," or a
+  final line that just restates the post. End on one concrete
   sentence or a real call to action that came from the material.
 - **Hedging and filler:** "It's important to note that," "it's worth
   mentioning," "may have been," "in order to," "as well as."
-- **Vague attribution:** "historians say," "many remember," "it is said
-  that," with no name or source.
-- **Unowned significance:** "a moment that shaped the city" or "a piece of
-  history" without saying who it mattered to or what changed.
-- **Undue significance:** "a turning point," "an era-defining image"
-  attached to an ordinary street scene.
-- **Template phrases:** "Whether you're a history buff or just love beautiful
-  photos, this one's for you." Works unchanged for any post, which is the
+- **Vague attribution:** "experts say," "many customers tell us," "it is
+  said that," with no name or source.
+- **Unowned significance:** "a moment that changed everything" or "a real
+  milestone" without saying who it mattered to or what changed.
+- **Undue significance:** "a game-changer," "an industry-defining release"
+  attached to an ordinary update.
+- **Template phrases:** "Whether you're a seasoned pro or just getting
+  started, this one's for you." Works unchanged for any post, which is the
   problem.
-- **Present-participle pile-ups:** "capturing the spirit of the city while
-  preserving its memory and inspiring new generations." Three clauses stacked
+- **Present-participle pile-ups:** "empowering our community while
+  celebrating our roots and inspiring what comes next." Three clauses stacked
   to simulate depth.
 
 ### Rhythm and structure
 
 - **Relentless rule of three:** every list and sentence in triads, no twos,
   fours, or standalone points. The consistency is the tell, not the device.
-- **"Not just X, it's Y" / negative parallelism:** "It's not just a photo,
-  it's a memory." Reads insightful, costs nothing, and AI reaches for it
+- **"Not just X, it's Y" / negative parallelism:** "It's not just a product,
+  it's a lifestyle." Reads insightful, costs nothing, and AI reaches for it
   constantly.
 - **Em-dash overuse:** the model reaches for the dash to dodge a decision
   about punctuation. Prefer a period, a comma, or a rewrite. (No brand rule on
@@ -115,12 +115,12 @@ facts that must come from the material; never fill them by guessing.
 
 | Tell | Before | After |
 | --- | --- | --- |
-| Vague nostalgia | "A timeless glimpse into the old city." | "[Place], [year]. [One detail visible in the frame.]" |
-| Hedge | "This may have been one of the busiest corners in town." | State the fact plainly if the material has it; otherwise cut the line. |
-| Copula dodge | "This print serves as a beautiful addition to any home." | Say plainly what the print is: size, paper, source, as the product listing gives them. |
-| Empty intensifier | "An iconic, magical image." | Say what is in the frame. |
-| Generic opener | "Step back in time with us today." | Open on the photo itself: the place, the year, the person. |
-| Triad reflex | "Nostalgic, beautiful, and timeless." | Pick the one that is true and show it. |
+| Vague feeling | "A timeless moment you'll never forget." | "[Who], [where], [when]. [One concrete detail from the material.]" |
+| Hedge | "This may be one of our most popular workshops." | State the fact plainly if the material has it; otherwise cut the line. |
+| Copula dodge | "This mug serves as the perfect gift for any occasion." | Say plainly what it is: size, material, price, as the product listing gives them. |
+| Empty intensifier | "An iconic, magical evening." | Say what happened, or what is in the frame. |
+| Generic opener | "Big things are coming, so stay with us." | Open on the thing itself: the product, the person, the moment. |
+| Triad reflex | "Simple, powerful, and beautiful." | Pick the one that is true and show it. |
 
 How strict to be varies by format: each spec in a skill's `formats/` sets its
 own tolerance for fragments and short lines. The brand's firm rules never

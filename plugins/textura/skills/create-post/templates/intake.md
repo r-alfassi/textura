@@ -17,7 +17,7 @@ Discovery draws out only what will make the story stronger.
 - the bridge to now: what has changed, a date, an event, a memory it calls up
 - the format: feed post, carousel, reel, story (or let us propose one)
 - what we want the reader to do next
-- images we have to work with (how many, past and present)
+- images or video we have to work with (how many, and what they show)
 - an existing draft, a series it belongs to, or constraints
 
 What the operator already gives is taken as given; intake only surfaces what

@@ -1,11 +1,12 @@
 ---
 name: create-post
 description: >-
-  Create Instagram content for a business connected to Textura's brand server.
-  Use whenever someone wants a post, carousel, reel script, story or caption for
-  their business's Instagram, or brings a photo, a product, an event or a moment
-  and wants to turn it into Instagram content, even if they only say "help me
-  write a caption" or "what should we post about this". Writes in the
+  Create content for a business connected to Textura's brand server, on the
+  platforms and formats in the plugin (Instagram first: feed post, carousel,
+  reel, story). Use whenever someone wants a post, carousel, reel script,
+  story or caption for their business, or brings a photo, a product, an
+  event, an offer or an idea and wants to turn it into content, even if they
+  only say "help me write a caption" or "what should we post about this". Writes in the
   business's language and voice, from its material on the brand server.
 ---
 
@@ -14,7 +15,8 @@ description: >-
 ## What this does
 
 Gets the story behind the item or moment straight with the operator, then
-turns it into Instagram-ready content in the business's own voice. Nothing in
+turns it into content for the platform and format it's meant for, in the
+business's own voice. Nothing in
 this skill belongs to one business: who the business is, how it sounds and
 what it always asks for come from the brand server.
 
@@ -59,15 +61,22 @@ message is the discovery opening and nothing before it.
    until there is a specific moment, a real tension and proof.
 2. **Living brief, then pause.** Load `templates/rebrief.md`, share the read,
    and wait for a correction or a go.
-3. **Pick the format.** Load the matching file in `formats/`. Call
-   `get_brand_context` again with `format` to get the format notes and the
-   feedback that apply, and take the reader notes that discovery points to.
+3. **Pick the platform and format.** Platforms live in
+   `../../shared/platforms/`, one folder each (read its `README.md` once).
+   Load the platform's `platform.md`, then the format's file, and follow the
+   format's route and checklist from here on. Instagram is the only platform
+   so far: `../../shared/platforms/instagram/`. Call `get_brand_context` again
+   with `format` to get the format notes and the feedback that apply, and take
+   the reader notes that discovery points to. A file marked `STATUS:
+   placeholder` has no spec yet: work from the shared method and the brand's
+   material, and don't present guesses about the platform as its rules.
 4. **Write.** Hold the brand voice and her active feedback while drafting.
    Read two or three published examples that match the format before the
    first draft. Then apply `../../shared/voice/ai-tells.md` as a finalize
    pass.
-5. **Check.** Load `frameworks/quality-check.md`. The brand context it checks
-   against is already in context from step 3. Fix what is clearly wrong, and
+5. **Check.** Load `frameworks/quality-check.md`, and run the format's
+   checklist again. The brand context it checks against is already in context
+   from step 3. Fix what is clearly wrong, and
    return the piece.
 
 ## Iteration
@@ -80,7 +89,7 @@ follow `../../shared/frameworks/feedback.md`.
 ## How this is organised
 
 This file holds only the sequence: what to load and when. Each module holds its
-own craft and points nowhere else. Method shared by every skill in the plugin
-lives in `../../shared/`; files only this skill uses (formats, frameworks,
-templates) live next to this file. The business's own material lives on the
+own craft and points nowhere else. Method shared by every skill in the plugin,
+including the platform and format specs, lives in `../../shared/`; files
+only this skill uses (frameworks, templates) live next to this file. The business's own material lives on the
 brand server, never in the plugin.

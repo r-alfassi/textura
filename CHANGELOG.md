@@ -3,6 +3,26 @@
 All notable changes to the Textura plugin and its brand server. Versions
 follow semver and match `version` in `plugins/textura/.claude-plugin/plugin.json`.
 
+## 0.7.0 · 2026-12-29
+
+- Textura is described as a content machine for many platforms and formats,
+  with Instagram as the first platform.
+- New platform layer: `shared/platforms/`, one folder per platform.
+  `README.md` says what a platform and a format spec hold, the route each
+  format defines (opening questions, stages, what the skill returns), the
+  yes-or-no checklist at the end of each format file, and how a brand
+  changes a default.
+- The four Instagram formats (feed post, carousel, reel, story) moved from
+  `skills/create-post/formats/` to `shared/platforms/instagram/`, next to a
+  new `platform.md`. They are still placeholders until the platform research
+  is refreshed.
+- `create-post` loads the platform file and then the format file, follows the
+  format's route and runs its checklist again at the end.
+- The core no longer carries one business's examples: the reel series and
+  carousel pairs left the format files, and the examples in `ai-tells.md`,
+  `collaboration.md`, discovery, intake and rebrief are neutral.
+- No server change.
+
 ## 0.6.0 · 2026-12-29
 
 - The brand server's address is now `https://brand-server.textura.workers.dev`,

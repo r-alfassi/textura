@@ -1,14 +1,17 @@
 # Textura
 
-A content machine for Instagram, shipped as a Claude plugin, with a brand
+A content machine for many platforms and content types, shipped as a Claude
+plugin, with a brand
 server that holds each business's own material. Textura itself belongs to no
 business: the same plugin serves every business connected to the server.
 
 ## Two parts
 
 - **The plugin** (`plugins/textura/`): the method only. Skills, discovery,
-  rebrief, formats, quality check, AI tells, collaboration and feedback rules.
-  No business's own material.
+  rebrief, platform and format specs, quality check, AI tells, collaboration
+  and feedback rules. No business's own material. Instagram is the first
+  platform; LinkedIn, X, Threads and longer content types (newsletters, blog
+  posts, web copy) are planned the same way.
 - **The brand server** (`server/`): a remote MCP server on Cloudflare Workers
   (D1 and KV, free plan) that holds, per business, its name and language, its
   voice, readers, brand story, published examples, format and method notes,
@@ -53,7 +56,9 @@ plugins/textura/
   shared/                              method every skill uses
     voice/      (EN)                   ai-tells: generic antipatterns
     frameworks/ (EN)                   collaboration, feedback
-  skills/create-post/                  write a post: discovery, rebrief, formats, check
+    platforms/  (EN)                   one folder per platform: platform.md + one file per format
+      instagram/                       feed post, carousel, reel, story
+  skills/create-post/                  write a piece: discovery, rebrief, platform route, check
   skills/setup-brand/                  open a business, fill in its material, invite people
 server/                                brand server (Cloudflare Workers, D1, KV)
 docs/install-he.md                     install and update guide (Hebrew)
