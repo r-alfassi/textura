@@ -33,7 +33,9 @@ Before returning a new piece, verify:
    format specs require (for example slides, on-screen text, caption,
    hashtags), and passes the format's checklist.
 7. **Voice:** Test the draft against the brand voice in the brand context. Its point of view and
-   warmth must survive beyond a line that only follows the rules.
+   warmth must survive beyond a line that only follows the rules. It reuses
+   no signature phrase or example line word for word, and every image,
+   aside or line you invented is named beside the piece as yours.
 8. **Her feedback:** The draft follows every active feedback entry in the
    brand context that fits this format and reader,
    and everything she said in this conversation about how she wants the work.

@@ -52,7 +52,9 @@ this order, and save each piece only after the owner has seen it:
    `source`. Ask which posts they consider their best; don't pick for them.
 3. **Voice** (`voice`, slug `main`). Derive it from the sources and examples:
    point of view, tone, openings, how the business appears in a post, emoji,
-   words they use and avoid. Every rule cites the source or post it comes
+   words they use and avoid. Write each rule as a pattern, what they do and
+   when, not a phrase for posts to copy: a line quoted from a source is
+   evidence for a rule, never a line to reuse. Every rule cites the source or post it comes
    from. Show the draft and save it when they confirm. Anything you can't
    point to a source for is a question, not a rule. The voice holds only how
    the business writes and doesn't write. Who the business is belongs in its

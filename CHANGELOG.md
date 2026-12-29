@@ -3,6 +3,16 @@
 All notable changes to the Textura plugin and its brand server. Versions
 follow semver and match `version` in `plugins/textura/.claude-plugin/plugin.json`.
 
+## 0.9.1 · 2026-12-29
+
+- `write-content` takes patterns from the brand voice and examples, never a
+  signature phrase or an example line word for word.
+- Creative liberty within the voice is welcome, but every image, aside or
+  line the writer invents is named beside the piece as its own. The quality
+  check's voice item checks both.
+- `setup-brand` writes voice rules as patterns; a quoted source line is
+  evidence for a rule, not a line to reuse.
+
 ## 0.9.0 · 2026-12-29
 
 - `create-post` is now `write-content`, since it covers every content type.

@@ -82,7 +82,11 @@ message is the discovery opening and nothing before it.
    active feedback while drafting, and read two or three published examples
    that match the format before the first draft. Either way, go over the
    wording against `../../shared/voice/ai-tells.md` as the quality check
-   describes.
+   describes. The voice and the examples show how the brand writes: take
+   their patterns, never a signature phrase or an example line word for
+   word. Inventing within the voice, such as an image, an aside or a line,
+   is welcome; name each invention beside the piece as yours, so she can
+   keep it or cut it.
 5. **Check.** Load `frameworks/quality-check.md`, and run the format's
    checklist again. The brand context it checks against is already in context
    from step 3. Fix what is clearly wrong, and
