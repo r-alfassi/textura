@@ -115,12 +115,11 @@ describe('web view', () => {
     expect(html).not.toContain('Web Bakery');
     expect(html).toContain('/app/sign-out');
     // Name, role and document count; no raw id.
-    expect(html).toContain('<li class="chip">Editor</li>');
-    expect(html).toContain('3 documents');
+    expect(html).toContain('<p class="meta"><span>Editor</span><span>3 documents</span></p>');
     expect(html).not.toMatch(/<code[^>]*>web-gallery/);
     expect(html).not.toContain('Your role:');
     expect(html).toContain('<title>Your brands · Textura</title>');
-    expect(html).toContain('<a class="wordmark" href="/app">Textura</a>');
+    expect(html).toContain('<a class="home" href="/app">Textura</a>');
   });
 
   it('shows a brand page with documents grouped by kind, notes and lessons, and no scores yet', async () => {
@@ -130,60 +129,75 @@ describe('web view', () => {
     expectSecurityHeaders(res);
     const html = await res.text();
 
-    // Only kinds with documents get a section; the rest share one muted line.
+    // Only kinds with documents get a section, under a bare heading; the rest share one muted line.
     const kinds = [...html.matchAll(/data-kind="([^"]+)"/g)].map((m) => m[1]);
     expect(kinds).toEqual(['voice', 'example', 'method_note']);
     expect(html).toContain('<p class="muted not-added">Not added yet: Readers, Story, Channel formats</p>');
     expect(html).not.toMatch(/\(\d+\)/);
     expect(html).not.toContain('None yet');
+    expect(html).toContain('<h3>Voice</h3>\n<details class="card">');
+    expect(html).not.toContain('class="intro"');
+
+    // Every card starts closed, Voice included, and its summary holds only the title.
+    expect(html).not.toMatch(/<details[^>]*\sopen/);
+    const summaries = [...html.matchAll(/<details class="card">\n<summary([^>]*)>([\s\S]*?)<\/summary>/g)];
+    expect(summaries).toHaveLength(3);
+    for (const [, attrs, inner] of summaries) {
+      expect(attrs).toBe(' dir="auto"');
+      expect(inner).toMatch(/^<h4( lang="(he|en)")?>[^<]*<\/h4>$/);
+    }
+    expect(html).not.toContain('class="preview"');
+    expect(html).not.toContain('class="updated"');
 
     const voice = html.slice(html.indexOf('data-kind="voice"'), html.indexOf('data-kind="example"'));
-    expect(voice).toContain('<h3>Voice</h3>\n<p class="intro">How you sound. Textura follows this in every draft.</p>');
-    expect(voice).toContain('<details class="card" open>');
-    expect(voice).toContain('<summary><h4 dir="auto" lang="he">הקול שלנו</h4><span class="updated">Updated 20 Dec 2026</span>');
+    expect(voice).toContain('<summary dir="auto"><h4 lang="he">הקול שלנו</h4></summary>');
     expect(voice).toContain('<div class="text" lang="he"><p dir="auto">אנחנו מדברים כמו משפחה.</p></div>');
-    // Source and version sit at the end, in a collapsed "Where this came from"; no slug anywhere.
+    // Source, version and date sit at the end, in a collapsed "Where this came from"; no slug anywhere.
     const prov = voice.slice(voice.indexOf('<details class="prov">'));
-    expect(prov).toMatch(/^<details class="prov"><summary>Where this came from<\/summary>/);
-    expect(prov).toContain('Source: <span dir="auto" lang="en">brand folder</span>');
-    expect(prov).toContain('Version 3');
+    expect(prov).toBe(
+      '<details class="prov"><summary>Where this came from</summary><p>Source: <span dir="auto" lang="en">brand folder</span></p><p>Version 3</p><p>Updated 20 Dec 2026</p></details>\n</details>\n</section>\n<section class="kind" '
+    );
     expect(voice.indexOf('<details class="prov">')).toBeGreaterThan(voice.indexOf('<div class="text"'));
     expect(html).not.toContain('Slug');
     expect(html).not.toContain('Versions:');
     expect(html).not.toContain('<code dir="ltr">main</code>');
 
-    // Closed cards show a preview line; a version-1 doc with no source has no provenance block.
     const examples = html.slice(html.indexOf('data-kind="example"'), html.indexOf('data-kind="method_note"'));
-    expect(examples).toContain('<details class="card">');
-    expect(examples).toContain('<span class="preview" dir="auto" lang="en">An old photo of the street.</span>');
-    expect(examples).not.toContain('class="prov"');
-    expect(examples).toContain('<p class="intro">Your best pieces. They show Textura how you write, not lines to copy.</p>');
+    expect(examples).toContain('<p>Updated 22 Dec 2026</p>');
+    expect(examples).not.toContain('Source:');
     const method = html.slice(html.indexOf('data-kind="method_note"'));
     expect(method).toContain('<h3>Writing rules</h3>');
     expect(method).toContain('Ask for the photographer.');
 
-    // Renamed sections and the header's chips.
-    expect(html).toContain('<h2>What Textura knows about you</h2>');
-    expect(html).toContain('<h2>Your notes to Textura</h2>');
-    expect(html).toContain('<h2>What Textura learned from your edits</h2>');
-    expect(html).not.toMatch(/Brand documents|Method notes|Format notes|Lessons from edits|Brand server/);
-    expect(html).toContain('<ul class="chips"><li class="chip">Writes in Hebrew</li><li class="chip">Editor</li></ul>');
+    // Neutral section names and a plain header: role as text, no chips, no top strip.
+    expect(html).toContain('<h2>Brand documents</h2>');
+    expect(html).toContain('<h2>Notes</h2>');
+    expect(html).toContain('<h2>Lessons</h2>');
+    expect(html).not.toMatch(/Method notes|Format notes|Lessons from edits|Brand server|Feedback<|Textura knows|Your notes|learned from your/);
+    expect(html).not.toMatch(/\b[Yy]ou(r)?\b/);
+    expect(html).toContain('<h1 dir="auto" lang="he">גלריה ברחוב</h1>\n<p class="meta"><span>Role: Editor</span></p>');
+    expect(html).not.toMatch(/class="chips?"|Writes in|class="strip"/);
     expect(html).not.toMatch(/Id: |Language: |Your role: /);
     expect(html).toContain('<title>גלריה ברחוב · Textura</title>');
+    expect(html).toContain('<p class="back"><a href="/app">All brands</a></p>');
 
-    // Top strip and the "On this page" nav list only what exists.
-    expect(html).toContain('<li>Voice<span class="n">1</span></li><li>Examples<span class="n">1</span></li><li>Writing rules<span class="n">1</span></li>');
-    expect(html).toContain('Nothing yet for Readers, Story, Channel formats');
-    const nav = html.slice(html.indexOf('<nav class="toc" aria-label="On this page">'), html.indexOf('</nav>'));
-    expect([...nav.matchAll(/href="#([^"]+)"/g)].map((m) => m[1])).toEqual([
-      'kind-voice', 'kind-example', 'kind-method_note', 'feedback', 'lessons',
-    ]);
+    // One plain, non-sticky line of links to the sections that have content.
+    expect(html).toContain(
+      '<nav class="toc" aria-label="On this page"><a href="#docs">Brand documents</a><a href="#feedback">Notes</a><a href="#lessons">Lessons</a></nav>'
+    );
+    expect(html).not.toContain('sticky');
     expect(html).toContain('<a class="skip" href="#main">Skip to main content</a>');
     expect(html).toContain('<main id="main">');
 
+    // Light theme only, in the neutral palette: no dark mode, no warm accent.
+    expect(html).not.toContain('prefers-color-scheme');
+    expect(html).not.toContain('light dark');
+    expect(html).toContain('color-scheme: light;');
+    expect(html).not.toMatch(/#9A3B26|#F7F5F0|#EFEBE3/i);
+
     // Notes: date and scope in words, no id or raw kind, status only when not in use.
     const notes = html.slice(html.indexOf('<section id="feedback">'), html.indexOf('<section id="lessons">'));
-    expect(notes).toContain('<blockquote class="note" dir="auto" lang="he">אף פעם לא לפתוח בשאלה</blockquote>');
+    expect(notes).toContain('<blockquote dir="auto" lang="he">אף פעם לא לפתוח בשאלה</blockquote>');
     expect(notes).toMatch(/<span>Noted \d{1,2} [A-Z][a-z]{2} \d{4}<\/span><span>For all writing<\/span><\/p>/);
     expect(notes).toContain('About: <span dir="auto" lang="en">general</span>');
     expect(notes).not.toMatch(/#\d|>rule<|>active<|Applies to/);
@@ -218,7 +232,7 @@ describe('web view', () => {
     expect(levels).toContain(5);
     expect(Math.max(...levels)).toBeLessThanOrEqual(6);
     // h1 brand, h2 sections, h3 kinds, h4 card titles.
-    expect(html).toMatch(/<h3>Story<\/h3>[\s\S]*?<summary><h4 dir="auto" lang="en">Deep<\/h4>/);
+    expect(html).toMatch(/<h3>Story<\/h3>[\s\S]*?<summary dir="auto"><h4 lang="en">Deep<\/h4><\/summary>/);
 
     const list = await (await get('/app', { headers: { Cookie: cookie } })).text();
     expect([...list.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]))).toEqual([1, 2]);
@@ -232,15 +246,71 @@ describe('web view', () => {
     const { cookie } = await webSignIn({ sub: 'w-manager', email: 'web-manager@example.com' });
     const html = await (await get('/app/b/web-gallery', { headers: { Cookie: cookie } })).text();
     const card = html.slice(html.indexOf('data-kind="audience"'), html.indexOf('data-kind="example"'));
-    expect(card).toContain('<h3>Readers</h3>\n<p class="intro">Who you write for. Textura picks one per piece.</p>');
-    expect(card).toContain('<div class="text" lang="en"><p dir="auto">People who walk the street every day. They know it.</p></div>');
+    expect(card).toContain('<h3>Readers</h3>\n<details class="card">');
+    expect(card).toContain('<summary dir="auto"><h4 lang="en">The locals</h4></summary>\n<div class="text" lang="en"><p dir="auto">People who walk the street every day. They know it.</p></div>');
     expect(card).not.toMatch(/<h[5-6][^>]*>.*The Locals/);
     expect(card.match(/Source:/g)).toHaveLength(1);
-    expect(card).toContain('<details class="prov"><summary>Where this came from</summary><p>Source: <span dir="auto" lang="en">our survey, Dec 2026.</span></p></details>');
-    expect(card).toContain('<span class="preview" dir="auto" lang="en">People who walk the street every day.</span>');
+    expect(card).toContain('<details class="prov"><summary>Where this came from</summary><p>Source: <span dir="auto" lang="en">our survey, Dec 2026.</span></p>');
+    expect(card).not.toContain('class="caveat"');
   });
 
-  it('shows "Writes in English", status words for notes and lessons not in use, and the empty states', async () => {
+  it("keeps the sentences of Voice's Source paragraph that are not the source visible", async () => {
+    // The real Voice pattern: a stored source, and a body that opens with its own Source paragraph.
+    const body =
+      "# Roey's voice\n\nSource: voice/main.md in the brand repo, decided by the owner on Dec 12 2026, a LinkedIn post (Dec 3 2025) and a cover letter (Dec 8 2025), and the decisions on the Dec 29 2026 call. The voice describes patterns. It holds no lines to copy.\n\n**Pillars**\n\n1. **Thinking out loud with peers, not teaching.**";
+    const source =
+      'Brand draft (rev 22, Dec 29 2026), approved by the owner in writing on Dec 29 2026. Built from voice/main.md in the brand repo (Dec 12 2026) and the decisions on the Dec 29 2026 call.';
+    await testEnv.DB.batch([
+      testEnv.DB.prepare(`DELETE FROM brand_docs WHERE business_id = 'web-bakery'`),
+      testEnv.DB.prepare(`INSERT INTO brand_docs (business_id, kind, slug, title, body, source) VALUES ('web-bakery', 'voice', 'roey', ?1, ?2, ?3)`).bind(
+        "Roey's voice",
+        body,
+        source
+      ),
+    ]);
+    const { cookie } = await webSignIn({ sub: 'w-baker', email: 'web-baker@example.com' });
+    const html = await (await get('/app/b/web-bakery', { headers: { Cookie: cookie } })).text();
+    const card = html.slice(html.indexOf('<details class="card">'), html.indexOf('</section>'));
+    // Visible, inside the card body and before the content, outside the fold.
+    expect(card).toContain(
+      '</summary>\n<p class="caveat" dir="auto" lang="en">The voice describes patterns. It holds no lines to copy.</p>\n<div class="text" lang="en"><p dir="auto"><strong>Pillars</strong></p>'
+    );
+    const fold = card.slice(card.indexOf('<details class="prov">'));
+    expect(fold).not.toContain('The voice describes patterns');
+    // Both sources stay, in the fold: the stored one, its "Built from" sentence, and the document's own line.
+    expect(fold).toContain('<p>Source: <span dir="auto" lang="en">Brand draft (rev 22, Dec 29 2026), approved by the owner in writing on Dec 29 2026. Built from voice/main.md');
+    expect(fold).toContain('<p>In the document: <span dir="auto" lang="en">voice/main.md in the brand repo, decided by the owner on Dec 12 2026,');
+    expect(card).not.toMatch(/<h[4-6][^>]*>Roey&#39;s voice<\/h[4-6]>[\s\S]*<h[4-6][^>]*>Roey&#39;s voice/);
+  });
+
+  it('keeps caveats in a stored source visible and folds away only where it came from', async () => {
+    await testEnv.DB.prepare(
+      `INSERT INTO brand_docs (business_id, kind, slug, title, body, source) VALUES
+       ('web-gallery', 'story', 'interview', 'Interview statements', '> right now - a strategist', ?1)`
+    )
+      .bind(
+        'brand/interview.md in the repo: direct statements from Nov 8 2026, as written. Interview evidence, not accepted brand conclusions or public copy. Name the client only when the owner names it for a piece.'
+      )
+      .run();
+    await testEnv.DB.prepare(
+      `INSERT INTO brand_docs (business_id, kind, slug, title, body, source) VALUES
+       ('web-gallery', 'example', 'post-2', 'A post', 'Ok, it is time.', 'LinkedIn post, Dec 3 2025. Paragraph breaks are a best guess.')`
+    ).run();
+    const { cookie } = await webSignIn({ sub: 'w-manager', email: 'web-manager@example.com' });
+    const html = await (await get('/app/b/web-gallery', { headers: { Cookie: cookie } })).text();
+    const story = html.slice(html.indexOf('data-kind="story"'), html.indexOf('data-kind="example"'));
+    expect(story).toContain(
+      '<summary dir="auto"><h4 lang="en">Interview statements</h4></summary>\n<p class="caveat" dir="auto" lang="en">Interview evidence, not accepted brand conclusions or public copy. Name the client only when the owner names it for a piece.</p>\n<div class="text"'
+    );
+    expect(story).toContain(
+      '<details class="prov"><summary>Where this came from</summary><p>Source: <span dir="auto" lang="en">brand/interview.md in the repo: direct statements from Nov 8 2026, as written.</span></p>'
+    );
+    expect(story.slice(story.indexOf('class="prov"'))).not.toContain('Interview evidence');
+    const examples = html.slice(html.indexOf('data-kind="example"'), html.indexOf('data-kind="method_note"'));
+    expect(examples).toContain('<p class="caveat" dir="auto" lang="en">Paragraph breaks are a best guess.</p>');
+  });
+
+  it('shows role and Instagram as plain text, status words for notes and lessons not in use, and the empty states', async () => {
     await testEnv.DB.batch([
       testEnv.DB.prepare(`UPDATE businesses SET language = 'en', instagram = '@webbakery' WHERE id = 'web-bakery'`),
       testEnv.DB.prepare(
@@ -254,7 +324,8 @@ describe('web view', () => {
     ]);
     const { cookie } = await webSignIn({ sub: 'w-baker', email: 'web-baker@example.com' });
     const html = await (await get('/app/b/web-bakery', { headers: { Cookie: cookie } })).text();
-    expect(html).toContain('<li class="chip">Writes in English</li><li class="chip">Owner</li><li class="chip" dir="ltr">Instagram @webbakery</li>');
+    expect(html).toContain('<p class="meta"><span>Role: Owner</span><span>Instagram <span dir="ltr">@webbakery</span></span></p>');
+    expect(html).not.toMatch(/Writes in|class="chip/);
     expect(html).toContain('<span>For carousel, reel</span><span>Replaced by a newer note</span>');
     expect(html).toContain('<span>Seen in 3 drafts</span>');
     expect(html).toContain('<span>Not confirmed yet</span>');
@@ -265,10 +336,27 @@ describe('web view', () => {
       testEnv.DB.prepare(`UPDATE businesses SET language = 'fr' WHERE id = 'web-bakery'`),
     ]);
     const empty = await (await get('/app/b/web-bakery', { headers: { Cookie: cookie } })).text();
-    expect(empty).toContain('No notes yet. Tell Textura what to change in a draft and it shows up here.');
-    expect(empty).toContain('Nothing learned yet. When you edit a draft, Textura notes what you changed.');
-    expect(empty).not.toContain('Writes in');
+    expect(empty).toContain('<p class="muted">No notes yet. Feedback on drafts shows up here.</p>');
+    expect(empty).toContain('<p class="muted">No lessons yet. They come from edits to drafts.</p>');
     expect(empty).not.toMatch(/lang="fr"|>fr</);
+    // With only documents to show, there is no "On this page" line.
+    expect(empty).not.toContain('<nav');
+  });
+
+  it('sets lang only on text that is clearly one script', async () => {
+    const { contentLang } = await import('../src/web');
+    expect(contentLang('הצלמניה | The PhotoHouse')).toBe('');
+    expect(contentLang('גלריה ברחוב')).toBe('he');
+    expect(contentLang('Hard rules (yes or no)')).toBe('en');
+    expect(contentLang('אנחנו כותבים על הצילום, עם מילה אחת: PhotoHouse')).toBe('');
+    expect(contentLang('2026')).toBe('');
+
+    await testEnv.DB.prepare(`UPDATE businesses SET name = 'הצלמניה | The PhotoHouse' WHERE id = 'web-gallery'`).run();
+    const { cookie } = await webSignIn({ sub: 'w-manager', email: 'web-manager@example.com' });
+    const page = await (await get('/app/b/web-gallery', { headers: { Cookie: cookie } })).text();
+    expect(page).toContain('<h1 dir="auto">הצלמניה | The PhotoHouse</h1>');
+    const list = await (await get('/app', { headers: { Cookie: cookie } })).text();
+    expect(list).toContain('<h2 dir="auto"><a href="/app/b/web-gallery">הצלמניה | The PhotoHouse</a></h2>');
   });
 
   it('shows a kind outside the known list as its own group', async () => {
@@ -313,7 +401,7 @@ describe('web view', () => {
       testEnv.DB.prepare(`UPDATE businesses SET name = '<script>alert(1)</script>' WHERE id = 'web-gallery'`),
       testEnv.DB.prepare(
         `INSERT INTO brand_docs (business_id, kind, slug, title, body, source) VALUES
-         ('web-gallery', 'story', 's"><img src=x>', '<b>bold</b>', '<iframe src="https://example.com"></iframe> & more. Next.', '"quoted" <src>')`
+         ('web-gallery', 'story', 's"><img src=x>', '<b>bold</b>', '<iframe src="https://example.com"></iframe> & more. Next.', '"quoted" <src>. Careful <b>now</b>.')`
       ),
       testEnv.DB.prepare(
         `INSERT INTO feedback (business_id, quote, kind, about) VALUES ('web-gallery', '</blockquote><script>x()</script>', 'rule', '<i>about</i>')`
@@ -328,12 +416,10 @@ describe('web view', () => {
     expect(html).not.toMatch(/<script|<iframe|<img|<b>bold|<i>about/);
     expect(html).toContain('&#60;iframe src=&#34;https://example.com&#34;&#62;&#60;/iframe&#62; &#38; more');
     expect(html).toContain('&#60;/blockquote&#62;&#60;script&#62;x()&#60;/script&#62;');
-    // The preview line and the provenance are escaped too; the slug is not shown at all.
-    expect(html).toContain(
-      '<span class="preview" dir="auto" lang="en">&#60;iframe src=&#34;https://example.com&#34;&#62;&#60;/iframe&#62; &#38; more.</span>'
-    );
-    expect(html).toContain('Source: <span dir="auto" lang="en">&#34;quoted&#34; &#60;src&#62;</span>');
-    expect(html).toContain('<h4 dir="auto" lang="en">&#60;b&#62;bold&#60;/b&#62;</h4>');
+    // The provenance and the visible caveat line are escaped too; the slug is not shown at all.
+    expect(html).toContain('Source: <span dir="auto" lang="en">&#34;quoted&#34; &#60;src&#62;.</span>');
+    expect(html).toContain('<p class="caveat" dir="auto" lang="en">Careful &#60;b&#62;now&#60;/b&#62;.</p>');
+    expect(html).toContain('<summary dir="auto"><h4 lang="en">&#60;b&#62;bold&#60;/b&#62;</h4></summary>');
     expect(html).not.toContain('img src=x');
   });
 

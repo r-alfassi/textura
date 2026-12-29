@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { previewText, renderInline, renderMarkdown, stripLeadingRepeats } from '../src/markdown';
+import { renderInline, renderMarkdown, splitSentences, stripLeadingRepeats } from '../src/markdown';
 
 describe('markdown in the web view', () => {
   it('renders headings below the card title, starting at h5 and capped at h6', () => {
@@ -81,13 +81,28 @@ describe('markdown in the web view', () => {
     expect(stripLeadingRepeats('Text first\n\nSource: later', 'Title').source).toBeNull();
   });
 
-  it('previews the first sentence as plain text, cut to about 140 characters', () => {
-    expect(previewText('**Pillars**\n\n1. **Precision over comfort.** He cuts softening words.')).toBe('Precision over comfort.');
-    expect(previewText('# Heading\n\nSee [the site](https://e.com) and `code`. More.')).toBe('See the site and code.');
-    expect(previewText('<b>raw</b> text')).toBe('<b>raw</b> text'); // plain text: the caller escapes it
-    const long = previewText('word '.repeat(60));
-    expect(long.length).toBeLessThanOrEqual(140);
-    expect(long.endsWith('…')).toBe(true);
-    expect(previewText('אנחנו מדברים כמו משפחה. ועוד משפט.')).toBe('אנחנו מדברים כמו משפחה.');
+  it('returns the whole stripped Source paragraph, so nothing in it is lost', () => {
+    // The real Voice body: a source, then two sentences that are not the source.
+    const { body, source } = stripLeadingRepeats(
+      "# Roey's voice\n\nSource: voice/main.md in the brand repo, decided by the owner on Dec 12 2026, a LinkedIn post (Dec 3 2025) and a cover letter (Dec 8 2025), and the decisions on the Dec 29 2026 call. The voice describes patterns. It holds no lines to copy.\n\n**Pillars**",
+      "Roey's voice"
+    );
+    expect(body.trim()).toBe('**Pillars**');
+    expect(source).toContain('voice/main.md in the brand repo');
+    expect(source).toMatch(/The voice describes patterns\. It holds no lines to copy\.$/);
+  });
+
+  it('splits a source into sentences without breaking file names or dates', () => {
+    expect(
+      splitSentences(
+        'voice/main.md in the brand repo (Dec 12 2026), and the call. The voice describes patterns. It holds no lines to copy.'
+      )
+    ).toEqual(['voice/main.md in the brand repo (Dec 12 2026), and the call.', 'The voice describes patterns.', 'It holds no lines to copy.']);
+    expect(splitSentences('Google Doc "branding session", as written. The AI letters\nwere left out.')).toEqual([
+      'Google Doc "branding session", as written.',
+      'The AI letters were left out.',
+    ]);
+    expect(splitSentences('e.g. a file. אחר כך משפט.')).toEqual(['e.g. a file.', 'אחר כך משפט.']);
+    expect(splitSentences('')).toEqual([]);
   });
 });

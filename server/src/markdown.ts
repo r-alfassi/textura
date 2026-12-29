@@ -197,13 +197,15 @@ function renderBlocks(lines: string[], state: HeadingState): string {
 // ---------- helpers for the web view's cards ----------
 
 /** Text reduced for comparing a heading with a title: case, punctuation, quotes and marks ignored. */
-const comparable = (value: string) =>
+export const comparable = (value: string) =>
   value.normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}]/gu, '').replace(/\s+/g, ' ').trim();
 
 /**
  * Drop what a card already shows: a leading heading that repeats the document's
- * title, and a leading paragraph that starts with "Source:". The dropped source
- * text is returned so the card can still show it where it shows provenance.
+ * title, and a leading paragraph that starts with "Source:". Nothing is lost:
+ * the whole stripped paragraph (without its "Source:" label) is returned, and
+ * the card shows its first sentence with the provenance and keeps any other
+ * sentence in it (a caveat, an instruction) visible at the top of the card.
  */
 export function stripLeadingRepeats(body: string, title: string): { body: string; source: string | null } {
   const lines = body.replace(/\r\n?/g, '\n').split('\n');
@@ -238,47 +240,17 @@ export function stripLeadingRepeats(body: string, title: string): { body: string
   return { body: lines.slice(i).join('\n'), source };
 }
 
-/** Plain text from one line of Markdown: marks, list markers and link addresses taken out. */
-function plainLine(line: string): string {
-  return line
-    .replace(/^\s*(>\s?)+/, '')
-    .replace(/^\s*([-*+]|\d+[.)])\s+/, '')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/(\*\*|__|\*|_|`)/g, '')
-    .trim();
-}
-
 /**
- * A short preview of a document as plain, unescaped text: its first sentence,
- * cut to about max characters. Headings, rules, code, tables and lines that
- * are only a bold label are skipped. The caller escapes the result.
+ * Split a short piece of plain text into sentences: a break after ".", "!",
+ * "?" or the Hebrew sof pasuq (and any closing quote or bracket) when the next
+ * word starts with a capital, a Hebrew letter, a digit or an opening quote.
+ * File names like "voice/roey.md" and dates like "Dec 29 2026" are not broken.
  */
-export function previewText(body: string, max = 140): string {
-  const lines = body.replace(/\r\n?/g, '\n').split('\n');
-  let inFence = false;
-  let text = '';
-  for (const line of lines) {
-    if (FENCE.test(line)) {
-      inFence = !inFence;
-      continue;
-    }
-    if (inFence || !line.trim()) {
-      if (text) break;
-      continue;
-    }
-    if (HEADING.test(line) || RULE.test(line) || line.trim().startsWith('|')) {
-      if (text) break;
-      continue;
-    }
-    if (!text && /^\s*(\*\*|__)[^*_]+(\*\*|__):?\s*$/.test(line)) continue; // a bold label
-    text += (text ? ' ' : '') + plainLine(line);
-    if (BULLET.test(line) || NUMBERED.test(line)) break; // one list item is enough
-  }
-  text = text.replace(/\s+/g, ' ').trim();
-  const sentence = /^(.+?[.!?\u05C3])(\s|$)/u.exec(text);
-  if (sentence) text = sentence[1];
-  if (text.length <= max) return text;
-  const cut = text.slice(0, max - 1);
-  const space = cut.lastIndexOf(' ');
-  return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:.-]+$/, '')}…`;
+export function splitSentences(text: string): string[] {
+  return text
+    .replace(/\s+/g, ' ')
+    .trim()
+    .split(/(?<=[.!?\u05C3]["\u201D\u2019')\]]?)\s+(?=["\u201C'(\[]?[\p{Lu}\p{Script=Hebrew}0-9])/u)
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
