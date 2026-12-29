@@ -3,6 +3,11 @@
 All notable changes to the Textura plugin and its brand server. Versions
 follow semver and match `version` in `plugins/textura/.claude-plugin/plugin.json`.
 
+## 0.8.1 · 2026-12-29
+
+- The skill for opening a business is now called `create-brand` (it was
+  `open-business` in 0.8.0). `setup-brand` hands off to it under the new name.
+
 ## 0.8.0 · 2026-12-29
 
 - New skill `open-business`: a platform admin opens a business from Claude

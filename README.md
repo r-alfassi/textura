@@ -28,7 +28,7 @@ its own repository, in a brand folder (`docs/brand-folders.md`), never in
 this one. After the import the server is the source of truth, and owners keep
 the material up to date from Claude with the `setup-brand` skill.
 
-To add a business: a platform admin opens it from Claude (`open-business`,
+To add a business: a platform admin opens it from Claude (`create-brand`,
 which calls `create_business` and invites the first owner). The owner then
 fills in the material and invites editors. While the Google sign-in app is in
 testing mode, every new address also has to be added as a test user in Google
@@ -59,7 +59,7 @@ plugins/textura/
     platforms/  (EN)                   one folder per platform: platform.md + one file per format
       instagram/                       feed post, carousel, reel, story
   skills/create-post/                  write a piece: discovery, rebrief, platform route, check
-  skills/open-business/                open a business and invite its owner (platform admins)
+  skills/create-brand/                 create a brand and invite its owner (platform admins)
   skills/setup-brand/                  fill in a business's material, invite people
 server/                                brand server (Cloudflare Workers, D1, KV)
 docs/install-he.md                     install and update guide (Hebrew)

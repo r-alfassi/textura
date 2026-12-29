@@ -32,9 +32,10 @@ connected, say in one line that the brand server isn't connected yet and how
 to connect it (Customize, Plugins, this plugin, Connectors, with the invited
 Google account), and stop there.
 
-## Opening a new business
+## Creating a new brand
 
-Opening a business is the `open-business` skill. If the business isn't on
+Creating a brand (opening a business on the server) is the `create-brand`
+skill. If the business isn't on
 the server yet, follow that skill first, then come back here.
 
 ## Filling in the material

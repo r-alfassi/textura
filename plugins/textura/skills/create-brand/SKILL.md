@@ -1,14 +1,14 @@
 ---
-name: open-business
+name: create-brand
 description: >-
-  Open a new business (a brand) on Textura's brand server and invite its first
-  owner. Use when someone wants to add, open, create or onboard a new
-  business, brand or client in Textura. Only a platform admin can do it; for
+  Create a new brand (a business) on Textura's brand server and invite its
+  first owner. Use when someone wants to create, add, open or onboard a new
+  brand, business or client in Textura. Only a platform admin can do it; for
   anyone else it explains who can. Hands off to setup-brand once the business
   is open.
 ---
 
-# Open a business
+# Create a brand
 
 ## What this does
 
