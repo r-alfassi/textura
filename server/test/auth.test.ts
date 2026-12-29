@@ -1,36 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { exports } from 'cloudflare:workers';
 import { challengeFor } from '../src/google';
-import { seedBusiness, testEnv } from './helpers';
+import { cookiesFrom, mockGoogle, seedBusiness, testEnv } from './helpers';
 
 const BASE = 'http://localhost:8787';
 const REDIRECT = 'https://claude.ai/api/mcp/auth_callback';
 const worker = (exports as unknown as { default: { fetch: (r: Request) => Promise<Response> } }).default;
 const get = (path: string, init: RequestInit = {}) => worker.fetch(new Request(BASE + path, { redirect: 'manual', ...init }));
-
-function cookiesFrom(res: Response, jar: Map<string, string>) {
-  for (const c of res.headers.getSetCookie()) {
-    const [pair] = c.split(';');
-    const i = pair.indexOf('=');
-    jar.set(pair.slice(0, i), pair.slice(i + 1));
-  }
-  return [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
-}
-
-function mockGoogle(user: { sub: string; email: string; email_verified: boolean }) {
-  const real = globalThis.fetch;
-  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
-    if (url === 'https://oauth2.googleapis.com/token') {
-      const body = new URLSearchParams(String(init?.body));
-      expect(body.get('code')).toBe('google-code');
-      expect(body.get('code_verifier')).toBeTruthy();
-      return Response.json({ access_token: 'google-access' });
-    }
-    if (url === 'https://openidconnect.googleapis.com/v1/userinfo') return Response.json({ ...user, name: 'Test' });
-    return real(input as never, init);
-  });
-}
 
 async function signInFlow(googleAccount: { sub: string; email: string; email_verified: boolean }) {
   const reg = await get('/oauth/register', {

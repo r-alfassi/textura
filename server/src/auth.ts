@@ -3,17 +3,24 @@ import { signIn } from './db';
 import { SCOPE, type Env, type Props } from './env';
 import { googleAuthorizeUrl, googleUser, newVerifier } from './google';
 import { consentPage, errorPage, homePage, noAccessPage } from './pages';
+import { isWebPath, isWebState, webCallback, webHandler } from './web';
 
 const html = (body: string, status = 200, headers = new Headers()) => {
   headers.set('Content-Type', 'text/html; charset=utf-8');
   return new Response(body, { status, headers });
 };
 
-/** Everything outside /mcp: the consent page, the Google round trip, and a plain home page. */
+/** Everything outside /mcp: the consent page, the Google round trip, the read-only web view, and a plain home page. */
 export const authHandler: ExportedHandler<Env> = {
   async fetch(request, env) {
     const url = new URL(request.url);
     const oauth = env.OAUTH_PROVIDER;
+    // The read-only web view handles its own errors and headers.
+    if (isWebPath(url.pathname)) return webHandler(request, env);
+    // Google's one redirect URI serves both flows; a web sign-in's state starts with "web.".
+    if (url.pathname === '/callback' && request.method === 'GET' && isWebState(url.searchParams.get('state'))) {
+      return webCallback(request, env);
+    }
     try {
       if (url.pathname === '/authorize' && request.method === 'GET') {
         const authRequest = await oauth.parseAuthRequest(request);

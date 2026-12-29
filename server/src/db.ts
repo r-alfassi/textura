@@ -295,3 +295,51 @@ export async function invite(db: D1Database, businessId: string, email: string, 
       .bind(email, businessId, role),
   ]);
 }
+
+// ---- Read-only queries for the web view (src/web.ts). Nothing here writes. ----
+
+export interface WebDoc {
+  kind: string;
+  slug: string;
+  title: string;
+  source: string | null;
+  body: string;
+  version: number;
+  updated_at: string;
+}
+
+export interface WebLesson extends LessonRow {
+  before_text: string;
+  after_text: string;
+  updated_at: string;
+}
+
+/** Everything the web view shows for one business. The caller has already checked membership. */
+export async function webBrand(db: D1Database, businessId: string) {
+  const [business, docs, feedback, lessons] = await db.batch<unknown>([
+    db.prepare(`SELECT id, name, instagram, language FROM businesses WHERE id = ?1`).bind(businessId),
+    db
+      .prepare(
+        `SELECT kind, slug, title, source, body, version, updated_at FROM brand_docs WHERE business_id = ?1 ORDER BY kind, slug`
+      )
+      .bind(businessId),
+    db
+      .prepare(
+        `SELECT id, quote, kind, about, applies_to, status, replaced_by, created_at FROM feedback
+         WHERE business_id = ?1 ORDER BY created_at DESC, id DESC`
+      )
+      .bind(businessId),
+    db
+      .prepare(
+        `SELECT id, draft_ref, before_text, after_text, lesson, status, times_seen, created_at, updated_at FROM edit_lessons
+         WHERE business_id = ?1 ORDER BY updated_at DESC, id DESC`
+      )
+      .bind(businessId),
+  ]);
+  return {
+    business: (business.results[0] ?? null) as { id: string; name: string; instagram: string | null; language: string } | null,
+    docs: docs.results as WebDoc[],
+    feedback: feedback.results as FeedbackRow[],
+    lessons: lessons.results as WebLesson[],
+  };
+}

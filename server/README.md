@@ -28,6 +28,7 @@ npm run dev         # local server on http://localhost:8787 (needs a .dev.vars w
 - `src/index.ts`: `OAuthProvider` from `@cloudflare/workers-oauth-provider`. `/mcp` is the protected MCP endpoint (stateless Streamable HTTP); everything else is the auth handler.
 - `src/auth.ts`: consent page, then Google sign-in (PKCE). Only a verified Google email with an invite gets a grant. DCR and CIMD are both enabled, so Claude can register either way.
 - `src/tools.ts`: the MCP tools. The business is always resolved from the signed-in user's memberships, never trusted from an argument. `create_business` checks the `admins` table; `save_brand_doc` and `invite_member` need the owner role.
+- `src/web.ts`: a read-only web view under `/app` (GET only). Sign-in reuses the Google client and its one redirect URI, `/callback`: a web sign-in's state starts with `web.`, so `auth.ts` hands it to the web view. The web session is its own HttpOnly cookie, stored hashed in `OAUTH_KV` for 12 hours, separate from MCP tokens. `/app` lists the account's brands; `/app/b/<id>` shows one, and a brand the account isn't a member of is a 404. A Scores section is a placeholder for later.
 - `src/db.ts`: all SQL. `migrations/`: the D1 schema.
 - `scripts/build-seed.mjs`: turns a brand folder (`docs/brand-folders.md`) into SQL that adds only what is missing. After the first import the server is the source of truth.
 

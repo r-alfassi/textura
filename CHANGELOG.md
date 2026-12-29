@@ -3,6 +3,21 @@
 All notable changes to the Textura plugin and its brand server. Versions
 follow semver and match `version` in `plugins/textura/.claude-plugin/plugin.json`.
 
+## Brand server · read-only web view (unreleased)
+
+- New read-only web view at `/app`: sign in with the same Google account and
+  see only the brands you are a member of. Each brand page shows its brand
+  documents grouped by kind (slug, source, versions, last update and text),
+  its feedback and its lessons from edits, plus an empty Scores section kept
+  for a later scoring feature.
+- Only GET routes; nothing can be edited from the web. A brand you are not a
+  member of returns 404.
+- Sign-in reuses the Google client and its existing `/callback` redirect URI.
+  The web session is its own HttpOnly, Secure, SameSite=Lax cookie with a
+  12-hour expiry, separate from MCP tokens, and `/app/sign-out` ends it.
+- Pages escape every stored value, show Hebrew right to left, and are sent
+  with a strict Content-Security-Policy, nosniff and no-store.
+
 ## 0.9.1 · 2026-12-29
 
 - `write-content` takes patterns from the brand voice and examples, never a
