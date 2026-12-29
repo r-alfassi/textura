@@ -35,7 +35,7 @@ Load, silently: `../../shared/frameworks/collaboration.md`,
 `templates/intake.md`. Then call the brand server's `get_brand_context` tool
 (the plugin's **brand** connector). It returns the business's name and
 language, its voice, its method notes, readers, brand story, published
-examples and the content manager's active feedback in her words. Follow that
+examples and the operator's active feedback in their words. Follow that
 feedback from the first reply on. The method notes are this business's own
 additions to discovery, intake, credit and the quality check: apply them
 wherever those modules run. The operator sees
@@ -48,9 +48,9 @@ message is the discovery opening and nothing before it.
   the rest of the conversation unless the operator switches.
 - **Not connected:** if the brand connector isn't available or the call fails
   because of sign-in, don't draft in a voice you haven't read. Say in one
-  line that the brand material isn't connected yet, and that she can connect
+  line that the brand material isn't connected yet, and that they can connect
   it once under Customize, Plugins, this plugin, Connectors, with the Google
-  account she was invited with. Discovery can go on meanwhile.
+  account they were invited with. Discovery can go on meanwhile.
 - **Voice not written yet:** only when the voice section itself is marked
   `[not written yet]` or `(none yet)`, work from whatever the brand story and
   examples hold, and tell the operator once, in one short line, that the
@@ -78,14 +78,14 @@ message is the discovery opening and nothing before it.
    their phrasing and meaning and fix only spelling and grammar. Offer any
    other change as a suggestion beside the original, never as a silent
    rewrite. When they ask to play with the wording, offer two or three
-   alternatives and let them choose. Otherwise, hold the brand voice and her
+   alternatives and let them choose. Otherwise, hold the brand voice and their
    active feedback while drafting, and read two or three published examples
    that match the format before the first draft. Either way, go over the
    wording against `../../shared/voice/ai-tells.md` as the quality check
    describes. The voice and the examples show how the brand writes: take
    their patterns, never a signature phrase or an example line word for
    word. Inventing within the voice, such as an image, an aside or a line,
-   is welcome; name each invention beside the piece as yours, so she can
+   is welcome; name each invention beside the piece as yours, so the operator can
    keep it or cut it.
 5. **Check.** Load `frameworks/quality-check.md`, and run the format's
    checklist again. The brand context it checks against is already in context
@@ -95,8 +95,8 @@ message is the discovery opening and nothing before it.
 ## Iteration
 
 Small feedback revises the piece directly. New information that changes the
-story gets a short rebrief before the next draft. Feedback she gives in words
-about how she wants the work done, and edits she makes without a word,
+story gets a short rebrief before the next draft. Feedback the operator gives in words
+about how they want the work done, and edits they make without a word,
 follow `../../shared/frameworks/feedback.md`.
 
 ## How this is organised

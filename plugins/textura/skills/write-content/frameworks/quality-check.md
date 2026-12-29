@@ -6,9 +6,9 @@ This is a working pass, not a self-scored report for the operator.
 ## Ground the check
 
 Check against the latest living brief, the format spec, the reader notes if
-they apply, the brand voice, the method notes and her active feedback from the brand context
+they apply, the brand voice, the method notes and the operator's active feedback from the brand context
 (already in context), the generic machine-writing antipatterns in
-`../../shared/voice/ai-tells.md`, and any feedback she gave in words during
+`../../shared/voice/ai-tells.md`, and any feedback the operator gave in words during
 this conversation. Do not use an earlier rebrief once the story has changed.
 
 ## Full pass
@@ -31,17 +31,22 @@ Before returning a new piece, verify:
 5. **Reader fit:** The reader changes the structure, not just the wording.
 6. **Format completeness:** The piece meets everything the platform and
    format specs require (for example slides, on-screen text, caption,
-   hashtags), and passes the format's checklist.
-7. **Voice:** Test the draft against the brand voice in the brand context. Its point of view and
-   warmth must survive beyond a line that only follows the rules. It reuses
+   hashtags), and passes the format's checklist. When the format file is
+   marked `STATUS: placeholder`, check the parts the operator asked for and
+   the platform's hard limits that are known, and say in one line that the
+   format has no checklist yet.
+7. **Voice:** Test the draft against the brand voice in the brand context.
+   It follows at least one pattern the voice describes and nothing the voice
+   says to avoid, and it would read as one of the brand's published examples
+   if placed beside them. It reuses
    no signature phrase or example line word for word, and every image,
    aside or line you invented is named beside the piece as yours.
-8. **Her feedback:** The draft follows every active feedback entry in the
+8. **The operator's feedback:** The draft follows every active feedback entry in the
    brand context that fits this format and reader,
-   and everything she said in this conversation about how she wants the work.
-   Where she praised a post as the standard, the draft holds up next to it.
+   and everything they said in this conversation about how they want the work.
+   Where they praised a post as the standard, the draft holds up next to it.
    Where an entry conflicts with the brand voice, follow
-   the voice and name the conflict to her in one line.
+   the voice and name the conflict to them in one line.
 9. **Operator's words:** Where the operator brought their own text, the
    piece keeps their phrasing and meaning. Every other change is offered
    beside their line as a suggestion, never made silently.
@@ -61,7 +66,7 @@ Before returning a new piece, verify:
 ## Targeted revision pass
 
 For a local revision, check the relevant facts, format requirements, voice
-rules and her feedback entries, then make sure the change has not broken the
+rules and their feedback entries, then make sure the change has not broken the
 story. Do not recheck an unchanged piece for a one-line edit.
 
 ## What to do with a finding

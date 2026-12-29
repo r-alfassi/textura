@@ -54,6 +54,23 @@ follow semver and match `version` in `plugins/textura/.claude-plugin/plugin.json
 - Pages escape every stored value, show Hebrew right to left, and are sent
   with a strict Content-Security-Policy, nosniff and no-store.
 
+## 0.9.2 · 2026-12-29
+
+Fixes from a check of the instructions against Compass's writing standards.
+
+- The plugin and the brand server's tool texts call the person they work with
+  "the operator", with "they", instead of "she" or "the content manager".
+- The quality check's format item says what to do when the format file is
+  still a placeholder: check what the operator asked for and the known hard
+  limits, and say the format has no checklist yet.
+- The quality check's voice item is a test: at least one pattern the voice
+  describes, nothing it says to avoid, and it reads like the published
+  examples. It no longer asks for "warmth", which not every voice has.
+- Discovery keeps the rule on asking who a piece is for and its one
+  exception in the same place.
+- Check only and quick pass are told apart by what the operator asks for:
+  check, fix or get ready, against write, improve or rework.
+
 ## 0.9.1 · 2026-12-29
 
 - `write-content` takes patterns from the brand voice and examples, never a

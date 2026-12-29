@@ -37,7 +37,7 @@ method (discovery, rebrief, quality check).
 
 A file here is the default for every business. A business changes it only
 through its own material on the brand server: format notes, method notes and
-the content manager's feedback. The more specific layer wins, and the
+the operator's feedback. The more specific layer wins, and the
 business beats the default, with two floors nothing overrides: no invented
 fact, credit, quote or link, and the platform's hard limits. A business can
 be stricter than a default, never looser.

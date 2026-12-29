@@ -25,7 +25,8 @@ told you. Nothing before it, nothing padding it.
     was happening.
   - Item and story both given → skip straight to the first grill question (see
     "Grill the story").
-- **Never ask "who is it for"**: the reader comes out of the story.
+- **Read the reader out of the story instead of asking "who is it for".**
+  Ask it only in the case "Read the reader out of the story" names below.
 - **In the opening, no options menu.** You have nothing to base one on yet.
   Later, once the grill has a read to offer, a menu is a real helper.
 - **No process talk.** Never say you are loading, getting grounded, reading
@@ -38,12 +39,12 @@ Read the opening request before asking anything.
 
 - **Minimal opening:** a photo or a subject and a sentence. Common, and fine.
   Open with the first response above and grill from there.
-- **Check only:** the operator brings a finished piece and asks to check,
-  fix or ready it. No grilling and no rebrief: go straight to the quality
+- **Check only:** the operator brings a piece and asks to check, fix or get
+  it ready, and doesn't ask for it to be rewritten. No grilling and no rebrief: go straight to the quality
   check and return the piece with any flags. Ask only about a fact the check
   can't stand behind.
-- **Quick pass:** the operator brings a draft caption or enough to work from,
-  or asks to move fast. Still grill, but **one push**, not three, then the
+- **Quick pass:** the operator brings their own text and asks to write,
+  improve or rework it, or asks to move fast. Still grill, but **one push**, not three, then the
   rebrief with the rest as flags.
 - **Full run:** the operator wants help finding the story. Invite them to talk
   it through, then grill to the full cap.
@@ -66,8 +67,8 @@ it as the primary reader.
   it.
 - **Otherwise propose the reader at the rebrief**, and the operator confirms
   or redirects.
-- **Only when the story genuinely doesn't point to a reader** do you ask
-  directly.
+- **Ask who it is for only when** the item and the story are clear and the
+  rebrief still can't name a reader.
 
 ### Grill the story
 
