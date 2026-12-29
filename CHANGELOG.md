@@ -3,6 +3,29 @@
 All notable changes to the Textura plugin and its brand server. Versions
 follow semver and match `version` in `plugins/textura/.claude-plugin/plugin.json`.
 
+## Brand server · viewer design pass (unreleased)
+
+- The web view is now called Textura and speaks to brand owners in plain
+  words: "What Textura knows about you", "Writing rules", "Channel formats",
+  "Readers", "Your notes to Textura" and "What Textura learned from your
+  edits", with one line under each kind saying how Textura uses it.
+- Each document card shows its title, a one-line preview and "Updated
+  29 Dec 2026". Source and version moved into a collapsed "Where this came
+  from" at the end of the card; slugs and ids are no longer shown. A leading
+  heading that repeats the title, and a leading "Source:" line, are dropped.
+- The Voice card opens by default. A top strip counts the documents per kind
+  and names the kinds not added yet; empty kinds share one muted line, and
+  the Scores placeholder is hidden until scores have data.
+- The brand header and list use chips ("Writes in Hebrew", "Owner") and
+  document counts. Notes read "Noted 29 Dec 2026 · For all writing"; notes
+  and lessons show a status only when not in use.
+- New look: type scale, warm accent, card contrast, a 68-character reading
+  width, styled quotes and tables, a Hebrew-capable font stack and dark mode.
+- Accessibility: heading levels never skip, brand content carries its own
+  lang, list items get dir="auto", a sticky "On this page" nav and a skip
+  link.
+- Error and sign-in pages say what happened and what to do next.
+
 ## Brand server · Markdown in the web view (unreleased)
 
 - The read-only web view at `/app` now shows brand documents with their

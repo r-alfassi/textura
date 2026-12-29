@@ -10,8 +10,12 @@ import { escape } from './pages';
  *
  * Supported: headings, paragraphs, bullet and numbered lists (nested by
  * indent), block quotes, tables, fenced code, horizontal rules, **bold**,
- * *italic*, `code` and [text](https://...) links. Every block gets dir="auto"
- * so Hebrew reads right to left.
+ * *italic*, `code` and [text](https://...) links. Every block, and every list
+ * item, gets dir="auto" so Hebrew reads right to left.
+ *
+ * Document headings sit below the card's own title (an h4 in the web view), so
+ * by default the highest heading in a document becomes h5. Levels never skip:
+ * a heading is at most one level below the one before it, and h6 is the floor.
  */
 
 const HEADING = /^(#{1,6})\s+(.*)$/;
@@ -20,6 +24,18 @@ const NUMBERED = /^(\s*)(\d+)[.)]\s+(.*)$/;
 const RULE = /^\s*([-*_])(\s*\1){2,}\s*$/;
 const FENCE = /^\s*```/;
 const TABLE_SEPARATOR = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+
+export interface MarkdownOptions {
+  /** The level the document's highest heading is shown at. Default 5 (below an h4 card title). */
+  headingStart?: number;
+}
+
+/** Heading state shared across a document, quotes included, so levels never skip. */
+interface HeadingState {
+  start: number;
+  top: number; // the highest level (fewest #) used in the document
+  previous: number;
+}
 
 /** Inline marks on one line of raw text. */
 export function renderInline(raw: string): string {
@@ -69,14 +85,21 @@ function renderList(items: ListItem[]): string {
         top.tag = tag;
       }
     }
-    html += `<li>${renderInline(item.text)}`;
+    html += `<li dir="auto">${renderInline(item.text)}`;
   }
   while (open.length) html += `</li></${open.pop()!.tag}>`;
   return html;
 }
 
-export function renderMarkdown(source: string): string {
+export function renderMarkdown(source: string, options: MarkdownOptions = {}): string {
   const lines = source.replace(/\r\n?/g, '\n').split('\n');
+  const start = Math.min(Math.max(options.headingStart ?? 5, 1), 6);
+  const levels = lines.map((l) => HEADING.exec(l.replace(/^(\s*>\s?)+/, ''))?.[1].length ?? 7);
+  const state: HeadingState = { start, top: Math.min(...levels, 6), previous: start - 1 };
+  return renderBlocks(lines, state);
+}
+
+function renderBlocks(lines: string[], state: HeadingState): string {
   const out: string[] = [];
   let i = 0;
   while (i < lines.length) {
@@ -98,8 +121,9 @@ export function renderMarkdown(source: string): string {
 
     const heading = HEADING.exec(line);
     if (heading) {
-      // Document headings sit under the card's own title, so they start at h3.
-      const level = Math.min(heading[1].length + 2, 6);
+      const wanted = state.start + heading[1].length - state.top;
+      const level = Math.min(wanted, state.previous + 1, 6);
+      state.previous = level;
       out.push(`<h${level} dir="auto">${renderInline(heading[2].replace(/\s+#+\s*$/, ''))}</h${level}>`);
       i++;
       continue;
@@ -127,7 +151,7 @@ export function renderMarkdown(source: string): string {
     if (/^\s*>/.test(line)) {
       const quoted: string[] = [];
       while (i < lines.length && /^\s*>/.test(lines[i])) quoted.push(lines[i++].replace(/^\s*>\s?/, ''));
-      out.push(`<blockquote dir="auto">${renderMarkdown(quoted.join('\n'))}</blockquote>`);
+      out.push(`<blockquote dir="auto">${renderBlocks(quoted, state)}</blockquote>`);
       continue;
     }
 
@@ -168,4 +192,93 @@ export function renderMarkdown(source: string): string {
     out.push(`<p dir="auto">${para.map(renderInline).join('<br>')}</p>`);
   }
   return out.join('\n');
+}
+
+// ---------- helpers for the web view's cards ----------
+
+/** Text reduced for comparing a heading with a title: case, punctuation, quotes and marks ignored. */
+const comparable = (value: string) =>
+  value.normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}]/gu, '').replace(/\s+/g, ' ').trim();
+
+/**
+ * Drop what a card already shows: a leading heading that repeats the document's
+ * title, and a leading paragraph that starts with "Source:". The dropped source
+ * text is returned so the card can still show it where it shows provenance.
+ */
+export function stripLeadingRepeats(body: string, title: string): { body: string; source: string | null } {
+  const lines = body.replace(/\r\n?/g, '\n').split('\n');
+  let i = 0;
+  let source: string | null = null;
+  let droppedTitle = false;
+  const skipBlank = () => {
+    while (i < lines.length && !lines[i].trim()) i++;
+  };
+  for (;;) {
+    skipBlank();
+    if (i >= lines.length) break;
+    const heading = HEADING.exec(lines[i]);
+    if (!droppedTitle && heading && comparable(heading[2]) === comparable(title)) {
+      droppedTitle = true;
+      i++;
+      continue;
+    }
+    const opening = lines[i].trim().replace(/^[*_]+/, '');
+    if (source === null && /^source\s*:/i.test(opening)) {
+      const para: string[] = [];
+      while (i < lines.length && lines[i].trim()) para.push(lines[i++].trim());
+      source = para
+        .join(' ')
+        .replace(/^[*_]+/, '')
+        .replace(/^source\s*:[*_]*\s*/i, '')
+        .trim();
+      continue;
+    }
+    break;
+  }
+  return { body: lines.slice(i).join('\n'), source };
+}
+
+/** Plain text from one line of Markdown: marks, list markers and link addresses taken out. */
+function plainLine(line: string): string {
+  return line
+    .replace(/^\s*(>\s?)+/, '')
+    .replace(/^\s*([-*+]|\d+[.)])\s+/, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/(\*\*|__|\*|_|`)/g, '')
+    .trim();
+}
+
+/**
+ * A short preview of a document as plain, unescaped text: its first sentence,
+ * cut to about max characters. Headings, rules, code, tables and lines that
+ * are only a bold label are skipped. The caller escapes the result.
+ */
+export function previewText(body: string, max = 140): string {
+  const lines = body.replace(/\r\n?/g, '\n').split('\n');
+  let inFence = false;
+  let text = '';
+  for (const line of lines) {
+    if (FENCE.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence || !line.trim()) {
+      if (text) break;
+      continue;
+    }
+    if (HEADING.test(line) || RULE.test(line) || line.trim().startsWith('|')) {
+      if (text) break;
+      continue;
+    }
+    if (!text && /^\s*(\*\*|__)[^*_]+(\*\*|__):?\s*$/.test(line)) continue; // a bold label
+    text += (text ? ' ' : '') + plainLine(line);
+    if (BULLET.test(line) || NUMBERED.test(line)) break; // one list item is enough
+  }
+  text = text.replace(/\s+/g, ' ').trim();
+  const sentence = /^(.+?[.!?\u05C3])(\s|$)/u.exec(text);
+  if (sentence) text = sentence[1];
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > max / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:.-]+$/, '')}…`;
 }

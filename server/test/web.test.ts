@@ -41,6 +41,7 @@ describe('web view', () => {
     await seedMember('w-manager', 'web-manager@example.com', 'web-gallery', 'editor');
     await seedMember('w-baker', 'web-baker@example.com', 'web-bakery', 'owner');
     await testEnv.DB.batch([
+      testEnv.DB.prepare(`UPDATE businesses SET language = 'he', instagram = NULL WHERE id IN ('web-gallery', 'web-bakery')`),
       testEnv.DB.prepare(`DELETE FROM brand_docs WHERE business_id IN ('web-gallery', 'web-bakery')`),
       testEnv.DB.prepare(`DELETE FROM feedback WHERE business_id IN ('web-gallery', 'web-bakery')`),
       testEnv.DB.prepare(`DELETE FROM edit_lessons WHERE business_id IN ('web-gallery', 'web-bakery')`),
@@ -85,12 +86,16 @@ describe('web view', () => {
     expect(cookie).toContain('Max-Age=');
   });
 
-  it('refuses a callback whose state was not started in this browser', async () => {
+  it('refuses a callback whose state was not started in this browser, and offers a next step', async () => {
     const start = await get('/app/sign-in');
     const state = new URL(start.headers.get('Location')!).searchParams.get('state')!;
     const forged = await get(`/callback?code=google-code&state=${encodeURIComponent(state)}`);
     expect(forged.status).toBe(400);
     expect(forged.headers.getSetCookie().join(';')).not.toContain('__Host-brand-web-session=');
+    const html = await forged.text();
+    expect(html).toContain('Your sign-in timed out or opened in another browser.');
+    expect(html).toContain('<a href="/app/sign-in">Sign in</a>');
+    expect(html).toContain('<title>Sign-in didn&#39;t finish · Textura</title>');
   });
 
   it('signs a member in and lists only their brands', async () => {
@@ -109,33 +114,161 @@ describe('web view', () => {
     expect(html).toContain('href="/app/b/web-gallery"');
     expect(html).not.toContain('Web Bakery');
     expect(html).toContain('/app/sign-out');
+    // Name, role and document count; no raw id.
+    expect(html).toContain('<li class="chip">Editor</li>');
+    expect(html).toContain('3 documents');
+    expect(html).not.toMatch(/<code[^>]*>web-gallery/);
+    expect(html).not.toContain('Your role:');
+    expect(html).toContain('<title>Your brands · Textura</title>');
+    expect(html).toContain('<a class="wordmark" href="/app">Textura</a>');
   });
 
-  it('shows a brand page with documents grouped by kind, feedback, lessons and a scores placeholder', async () => {
+  it('shows a brand page with documents grouped by kind, notes and lessons, and no scores yet', async () => {
     const { cookie } = await webSignIn({ sub: 'w-manager', email: 'web-manager@example.com' }, '/app/b/web-gallery');
     const res = await get('/app/b/web-gallery', { headers: { Cookie: cookie } });
     expect(res.status).toBe(200);
     expectSecurityHeaders(res);
     const html = await res.text();
 
+    // Only kinds with documents get a section; the rest share one muted line.
     const kinds = [...html.matchAll(/data-kind="([^"]+)"/g)].map((m) => m[1]);
-    expect(kinds).toEqual(['voice', 'audience', 'story', 'example', 'format_note', 'method_note']);
-    const voice = html.slice(html.indexOf('data-kind="voice"'), html.indexOf('data-kind="audience"'));
-    expect(voice).toContain('<summary dir="auto">הקול שלנו</summary>');
-    expect(voice).toContain('<code dir="ltr">main</code>');
-    expect(voice).toContain('Source: <span dir="auto">brand folder</span>');
-    expect(voice).toContain('Versions: 3');
-    expect(voice).toContain('Updated 2026-12-20');
-    expect(voice).toContain('<p dir="auto">אנחנו מדברים כמו משפחה.</p>');
+    expect(kinds).toEqual(['voice', 'example', 'method_note']);
+    expect(html).toContain('<p class="muted not-added">Not added yet: Readers, Story, Channel formats</p>');
+    expect(html).not.toMatch(/\(\d+\)/);
+    expect(html).not.toContain('None yet');
+
+    const voice = html.slice(html.indexOf('data-kind="voice"'), html.indexOf('data-kind="example"'));
+    expect(voice).toContain('<h3>Voice</h3>\n<p class="intro">How you sound. Textura follows this in every draft.</p>');
+    expect(voice).toContain('<details class="card" open>');
+    expect(voice).toContain('<summary><h4 dir="auto" lang="he">הקול שלנו</h4><span class="updated">Updated 20 Dec 2026</span>');
+    expect(voice).toContain('<div class="text" lang="he"><p dir="auto">אנחנו מדברים כמו משפחה.</p></div>');
+    // Source and version sit at the end, in a collapsed "Where this came from"; no slug anywhere.
+    const prov = voice.slice(voice.indexOf('<details class="prov">'));
+    expect(prov).toMatch(/^<details class="prov"><summary>Where this came from<\/summary>/);
+    expect(prov).toContain('Source: <span dir="auto" lang="en">brand folder</span>');
+    expect(prov).toContain('Version 3');
+    expect(voice.indexOf('<details class="prov">')).toBeGreaterThan(voice.indexOf('<div class="text"'));
+    expect(html).not.toContain('Slug');
+    expect(html).not.toContain('Versions:');
+    expect(html).not.toContain('<code dir="ltr">main</code>');
+
+    // Closed cards show a preview line; a version-1 doc with no source has no provenance block.
+    const examples = html.slice(html.indexOf('data-kind="example"'), html.indexOf('data-kind="method_note"'));
+    expect(examples).toContain('<details class="card">');
+    expect(examples).toContain('<span class="preview" dir="auto" lang="en">An old photo of the street.</span>');
+    expect(examples).not.toContain('class="prov"');
+    expect(examples).toContain('<p class="intro">Your best pieces. They show Textura how you write, not lines to copy.</p>');
     const method = html.slice(html.indexOf('data-kind="method_note"'));
+    expect(method).toContain('<h3>Writing rules</h3>');
     expect(method).toContain('Ask for the photographer.');
 
-    expect(html).toContain('<blockquote dir="auto">אף פעם לא לפתוח בשאלה</blockquote>');
-    expect(html).toContain('Prefers a statement opening.');
-    expect(html).toContain('איך הכול התחיל?');
-    expect(html).toContain('<section id="scores">');
+    // Renamed sections and the header's chips.
+    expect(html).toContain('<h2>What Textura knows about you</h2>');
+    expect(html).toContain('<h2>Your notes to Textura</h2>');
+    expect(html).toContain('<h2>What Textura learned from your edits</h2>');
+    expect(html).not.toMatch(/Brand documents|Method notes|Format notes|Lessons from edits|Brand server/);
+    expect(html).toContain('<ul class="chips"><li class="chip">Writes in Hebrew</li><li class="chip">Editor</li></ul>');
+    expect(html).not.toMatch(/Id: |Language: |Your role: /);
+    expect(html).toContain('<title>גלריה ברחוב · Textura</title>');
+
+    // Top strip and the "On this page" nav list only what exists.
+    expect(html).toContain('<li>Voice<span class="n">1</span></li><li>Examples<span class="n">1</span></li><li>Writing rules<span class="n">1</span></li>');
+    expect(html).toContain('Nothing yet for Readers, Story, Channel formats');
+    const nav = html.slice(html.indexOf('<nav class="toc" aria-label="On this page">'), html.indexOf('</nav>'));
+    expect([...nav.matchAll(/href="#([^"]+)"/g)].map((m) => m[1])).toEqual([
+      'kind-voice', 'kind-example', 'kind-method_note', 'feedback', 'lessons',
+    ]);
+    expect(html).toContain('<a class="skip" href="#main">Skip to main content</a>');
+    expect(html).toContain('<main id="main">');
+
+    // Notes: date and scope in words, no id or raw kind, status only when not in use.
+    const notes = html.slice(html.indexOf('<section id="feedback">'), html.indexOf('<section id="lessons">'));
+    expect(notes).toContain('<blockquote class="note" dir="auto" lang="he">אף פעם לא לפתוח בשאלה</blockquote>');
+    expect(notes).toMatch(/<span>Noted \d{1,2} [A-Z][a-z]{2} \d{4}<\/span><span>For all writing<\/span><\/p>/);
+    expect(notes).toContain('About: <span dir="auto" lang="en">general</span>');
+    expect(notes).not.toMatch(/#\d|>rule<|>active<|Applies to/);
+
+    // Lessons: times seen in words, no id, no status while confirmed.
+    const lessons = html.slice(html.indexOf('<section id="lessons">'));
+    expect(lessons).toContain('Prefers a statement opening.');
+    expect(lessons).toContain('<span>Seen in 1 draft</span>');
+    expect(lessons).not.toMatch(/#\d|confirmed/);
+    expect(lessons).toContain('<div class="text" lang="he"><p dir="auto" class="plain">איך הכול התחיל?</p></div>');
+
+    // Scores stay hidden until they have data.
+    expect(html).not.toContain('id="scores"');
+    expect(html).not.toContain('#scores');
     expect(html).not.toContain('Crusty');
     expect(html).not.toMatch(/<form|method="post"/i);
+  });
+
+  it('never skips a heading level on a brand page', async () => {
+    await testEnv.DB.prepare(
+      `INSERT INTO brand_docs (business_id, kind, slug, title, body) VALUES
+       ('web-gallery', 'story', 'deep', 'Deep', '### Starts deep\n\n# Top\n\n#### Far below\n\n> ## In a quote')`
+    ).run();
+    const { cookie } = await webSignIn({ sub: 'w-manager', email: 'web-manager@example.com' });
+    const html = await (await get('/app/b/web-gallery', { headers: { Cookie: cookie } })).text();
+    const levels = [...html.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]));
+    expect(levels[0]).toBe(1);
+    expect(levels.filter((l) => l === 1)).toHaveLength(1);
+    levels.forEach((level, i) => {
+      if (i > 0) expect(level, `heading ${i}: ${levels.join(',')}`).toBeLessThanOrEqual(levels[i - 1] + 1);
+    });
+    expect(levels).toContain(5);
+    expect(Math.max(...levels)).toBeLessThanOrEqual(6);
+    // h1 brand, h2 sections, h3 kinds, h4 card titles.
+    expect(html).toMatch(/<h3>Story<\/h3>[\s\S]*?<summary><h4 dir="auto" lang="en">Deep<\/h4>/);
+
+    const list = await (await get('/app', { headers: { Cookie: cookie } })).text();
+    expect([...list.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]))).toEqual([1, 2]);
+  });
+
+  it('drops a leading heading that repeats the title and a leading Source line, and keeps that source', async () => {
+    await testEnv.DB.prepare(
+      `INSERT INTO brand_docs (business_id, kind, slug, title, body, source) VALUES
+       ('web-gallery', 'audience', 'locals', 'The locals', '# "The Locals"\n\nSource: our survey, Dec 2026.\n\nPeople who walk the street every day. They know it.', NULL)`
+    ).run();
+    const { cookie } = await webSignIn({ sub: 'w-manager', email: 'web-manager@example.com' });
+    const html = await (await get('/app/b/web-gallery', { headers: { Cookie: cookie } })).text();
+    const card = html.slice(html.indexOf('data-kind="audience"'), html.indexOf('data-kind="example"'));
+    expect(card).toContain('<h3>Readers</h3>\n<p class="intro">Who you write for. Textura picks one per piece.</p>');
+    expect(card).toContain('<div class="text" lang="en"><p dir="auto">People who walk the street every day. They know it.</p></div>');
+    expect(card).not.toMatch(/<h[5-6][^>]*>.*The Locals/);
+    expect(card.match(/Source:/g)).toHaveLength(1);
+    expect(card).toContain('<details class="prov"><summary>Where this came from</summary><p>Source: <span dir="auto" lang="en">our survey, Dec 2026.</span></p></details>');
+    expect(card).toContain('<span class="preview" dir="auto" lang="en">People who walk the street every day.</span>');
+  });
+
+  it('shows "Writes in English", status words for notes and lessons not in use, and the empty states', async () => {
+    await testEnv.DB.batch([
+      testEnv.DB.prepare(`UPDATE businesses SET language = 'en', instagram = '@webbakery' WHERE id = 'web-bakery'`),
+      testEnv.DB.prepare(
+        `INSERT INTO feedback (business_id, quote, kind, about, applies_to, status) VALUES
+         ('web-bakery', 'Less flour talk', 'preference', 'captions', 'carousel,reel', 'replaced')`
+      ),
+      testEnv.DB.prepare(
+        `INSERT INTO edit_lessons (business_id, draft_ref, before_text, after_text, lesson, status, times_seen)
+         VALUES ('web-bakery', 'reel 1', 'a', 'b', 'Shorter hooks.', 'hypothesis', 3)`
+      ),
+    ]);
+    const { cookie } = await webSignIn({ sub: 'w-baker', email: 'web-baker@example.com' });
+    const html = await (await get('/app/b/web-bakery', { headers: { Cookie: cookie } })).text();
+    expect(html).toContain('<li class="chip">Writes in English</li><li class="chip">Owner</li><li class="chip" dir="ltr">Instagram @webbakery</li>');
+    expect(html).toContain('<span>For carousel, reel</span><span>Replaced by a newer note</span>');
+    expect(html).toContain('<span>Seen in 3 drafts</span>');
+    expect(html).toContain('<span>Not confirmed yet</span>');
+
+    await testEnv.DB.batch([
+      testEnv.DB.prepare(`DELETE FROM feedback WHERE business_id = 'web-bakery'`),
+      testEnv.DB.prepare(`DELETE FROM edit_lessons WHERE business_id = 'web-bakery'`),
+      testEnv.DB.prepare(`UPDATE businesses SET language = 'fr' WHERE id = 'web-bakery'`),
+    ]);
+    const empty = await (await get('/app/b/web-bakery', { headers: { Cookie: cookie } })).text();
+    expect(empty).toContain('No notes yet. Tell Textura what to change in a draft and it shows up here.');
+    expect(empty).toContain('Nothing learned yet. When you edit a draft, Textura notes what you changed.');
+    expect(empty).not.toContain('Writes in');
+    expect(empty).not.toMatch(/lang="fr"|>fr</);
   });
 
   it('shows a kind outside the known list as its own group', async () => {
@@ -161,12 +294,18 @@ describe('web view', () => {
     expect(otherHtml).not.toContain('Crusty');
     const noNonce = (h: string) => h.replace(/nonce="[^"]+"/, '');
     expect(noNonce(otherHtml)).toBe(noNonce(await missing.text()));
+    expect(otherHtml).toContain("We couldn&#39;t find that page, or you don&#39;t have access to it.");
+    expect(otherHtml).toContain('<a href="/app">Go to your brands</a>');
   });
 
   it('turns away a Google account with no membership', async () => {
     const { callback } = await webSignIn({ sub: 'w-stranger', email: 'web-stranger@example.com' });
     expect(callback.status).toBe(403);
     expect(callback.headers.getSetCookie().join(';')).not.toContain('__Host-brand-web-session=');
+    const html = await callback.text();
+    expect(html).toContain("Ask the brand's owner to invite this email address in Textura.");
+    expect(html).toContain('<strong dir="ltr">web-stranger@example.com</strong>');
+    expect(html).toContain('<a href="/app/sign-in">Sign in with another account</a>');
   });
 
   it('escapes every value from the database', async () => {
@@ -174,7 +313,7 @@ describe('web view', () => {
       testEnv.DB.prepare(`UPDATE businesses SET name = '<script>alert(1)</script>' WHERE id = 'web-gallery'`),
       testEnv.DB.prepare(
         `INSERT INTO brand_docs (business_id, kind, slug, title, body, source) VALUES
-         ('web-gallery', 'story', 's"><img src=x>', '<b>bold</b>', '<iframe src="https://example.com"></iframe> & more', '"quoted" <src>')`
+         ('web-gallery', 'story', 's"><img src=x>', '<b>bold</b>', '<iframe src="https://example.com"></iframe> & more. Next.', '"quoted" <src>')`
       ),
       testEnv.DB.prepare(
         `INSERT INTO feedback (business_id, quote, kind, about) VALUES ('web-gallery', '</blockquote><script>x()</script>', 'rule', '<i>about</i>')`
@@ -189,7 +328,13 @@ describe('web view', () => {
     expect(html).not.toMatch(/<script|<iframe|<img|<b>bold|<i>about/);
     expect(html).toContain('&#60;iframe src=&#34;https://example.com&#34;&#62;&#60;/iframe&#62; &#38; more');
     expect(html).toContain('&#60;/blockquote&#62;&#60;script&#62;x()&#60;/script&#62;');
-    expect(html).toContain('s&#34;&#62;&#60;img src=x&#62;');
+    // The preview line and the provenance are escaped too; the slug is not shown at all.
+    expect(html).toContain(
+      '<span class="preview" dir="auto" lang="en">&#60;iframe src=&#34;https://example.com&#34;&#62;&#60;/iframe&#62; &#38; more.</span>'
+    );
+    expect(html).toContain('Source: <span dir="auto" lang="en">&#34;quoted&#34; &#60;src&#62;</span>');
+    expect(html).toContain('<h4 dir="auto" lang="en">&#60;b&#62;bold&#60;/b&#62;</h4>');
+    expect(html).not.toContain('img src=x');
   });
 
   it('renders the markdown of brand documents', async () => {
@@ -199,8 +344,8 @@ describe('web view', () => {
     ).run();
     const { cookie } = await webSignIn({ sub: 'w-manager', email: 'web-manager@example.com' });
     const html = await (await get('/app/b/web-gallery', { headers: { Cookie: cookie } })).text();
-    expect(html).toContain('<h4 dir="auto">Hard rules</h4>');
-    expect(html).toContain('<ol dir="auto"><li><strong>No</strong> posture?</li><li>One idea?</li></ol>');
+    expect(html).toContain('<h5 dir="auto">Hard rules</h5>');
+    expect(html).toContain('<ol dir="auto"><li dir="auto"><strong>No</strong> posture?</li><li dir="auto">One idea?</li></ol>');
     expect(html).toContain('&#60;b&#62;raw&#60;/b&#62;');
     expect(html).not.toContain('<b>raw');
   });
@@ -222,6 +367,9 @@ describe('web view', () => {
     const { cookie } = await webSignIn({ sub: 'w-manager', email: 'web-manager@example.com' });
     const out = await get('/app/sign-out', { headers: { Cookie: cookie } });
     expect(out.status).toBe(200);
+    const page = await out.text();
+    expect(page).toContain("<p>You&#39;re signed out.</p>");
+    expect(page).toContain('<a href="/app/sign-in">Sign in</a>');
     expect(out.headers.getSetCookie().join(';')).toContain('__Host-brand-web-session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
     const after = await get('/app', { headers: { Cookie: cookie } });
     expect(after.status).toBe(302);

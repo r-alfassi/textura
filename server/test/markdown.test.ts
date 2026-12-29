@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { renderInline, renderMarkdown } from '../src/markdown';
+import { previewText, renderInline, renderMarkdown, stripLeadingRepeats } from '../src/markdown';
 
 describe('markdown in the web view', () => {
-  it('renders headings below the card title, starting at h3', () => {
+  it('renders headings below the card title, starting at h5 and capped at h6', () => {
     const html = renderMarkdown('# Roey\n\n## Pillars\n\n### English layer');
-    expect(html).toContain('<h3 dir="auto">Roey</h3>');
-    expect(html).toContain('<h4 dir="auto">Pillars</h4>');
-    expect(html).toContain('<h5 dir="auto">English layer</h5>');
+    expect(html).toContain('<h5 dir="auto">Roey</h5>');
+    expect(html).toContain('<h6 dir="auto">Pillars</h6>');
+    expect(html).toContain('<h6 dir="auto">English layer</h6>');
+    expect(renderMarkdown('# A', { headingStart: 3 })).toBe('<h3 dir="auto">A</h3>');
+  });
+
+  it('starts at the document\'s highest heading and never skips a level', () => {
+    const levels = (md: string) => [...renderMarkdown(md, { headingStart: 3 }).matchAll(/<h(\d)/g)].map((m) => Number(m[1]));
+    expect(levels('## Pillars\n\n### Moves')).toEqual([3, 4]);
+    expect(levels('### Deep first\n\n# Then top')).toEqual([3, 3]);
+    expect(levels('# Top\n\n#### Far below\n\n> ### In a quote')).toEqual([3, 4, 5]);
   });
 
   it('renders bold, italic, code and https links', () => {
@@ -25,8 +33,10 @@ describe('markdown in the web view', () => {
 
   it('renders bullet and numbered lists, nested by indent', () => {
     const html = renderMarkdown('1. **One.** first\n2. Two\n\n- a\n  - a1\n- b');
-    expect(html).toContain('<ol dir="auto"><li><strong>One.</strong> first</li><li>Two</li></ol>');
-    expect(html).toContain('<ul dir="auto"><li>a<ul dir="auto"><li>a1</li></ul></li><li>b</li></ul>');
+    expect(html).toContain('<ol dir="auto"><li dir="auto"><strong>One.</strong> first</li><li dir="auto">Two</li></ol>');
+    expect(html).toContain(
+      '<ul dir="auto"><li dir="auto">a<ul dir="auto"><li dir="auto">a1</li></ul></li><li dir="auto">b</li></ul>'
+    );
   });
 
   it('renders block quotes, tables, rules and fenced code', () => {
@@ -54,6 +64,30 @@ describe('markdown in the web view', () => {
   });
 
   it('gives Hebrew text its own direction', () => {
-    expect(renderMarkdown('- המקף המרווח')).toBe('<ul dir="auto"><li>המקף המרווח</li></ul>');
+    expect(renderMarkdown('- המקף המרווח\n- English item')).toBe(
+      '<ul dir="auto"><li dir="auto">המקף המרווח</li><li dir="auto">English item</li></ul>'
+    );
+  });
+
+  it('drops a leading heading that repeats the title and a leading Source paragraph', () => {
+    const { body, source } = stripLeadingRepeats(
+      '# Roey\'s Voice!\n\nSource: voice/roey.md,\nand the call.\n\n**Pillars**\n\n# Roey\'s voice',
+      '"Roey\'s voice"'
+    );
+    expect(body.trim()).toBe('**Pillars**\n\n# Roey\'s voice');
+    expect(source).toBe('voice/roey.md, and the call.');
+    expect(stripLeadingRepeats('**Source:** a file\n\nText', 'T')).toEqual({ body: 'Text', source: 'a file' });
+    expect(stripLeadingRepeats('# Another heading\n\nSource: x', 'Title').body).toBe('# Another heading\n\nSource: x');
+    expect(stripLeadingRepeats('Text first\n\nSource: later', 'Title').source).toBeNull();
+  });
+
+  it('previews the first sentence as plain text, cut to about 140 characters', () => {
+    expect(previewText('**Pillars**\n\n1. **Precision over comfort.** He cuts softening words.')).toBe('Precision over comfort.');
+    expect(previewText('# Heading\n\nSee [the site](https://e.com) and `code`. More.')).toBe('See the site and code.');
+    expect(previewText('<b>raw</b> text')).toBe('<b>raw</b> text'); // plain text: the caller escapes it
+    const long = previewText('word '.repeat(60));
+    expect(long.length).toBeLessThanOrEqual(140);
+    expect(long.endsWith('…')).toBe(true);
+    expect(previewText('אנחנו מדברים כמו משפחה. ועוד משפט.')).toBe('אנחנו מדברים כמו משפחה.');
   });
 });

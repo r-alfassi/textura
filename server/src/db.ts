@@ -343,3 +343,16 @@ export async function webBrand(db: D1Database, businessId: string) {
     lessons: lessons.results as WebLesson[],
   };
 }
+
+/** How many brand documents each of a person's brands has, for the web view's brand list. */
+export async function docCounts(db: D1Database, userId: string): Promise<Record<string, number>> {
+  const { results } = await db
+    .prepare(
+      `SELECT d.business_id AS id, COUNT(*) AS n FROM brand_docs d
+       JOIN members m ON m.business_id = d.business_id AND m.user_id = ?1
+       GROUP BY d.business_id`
+    )
+    .bind(userId)
+    .all<{ id: string; n: number }>();
+  return Object.fromEntries(results.map((r) => [r.id, r.n]));
+}
