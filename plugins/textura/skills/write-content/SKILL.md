@@ -27,6 +27,8 @@ All instruction files in this skill are in English. The brand's own material
 language it was written in and is quoted, never translated. Talk to the
 operator in the language they write in. Write the content in the language the
 brand context names for the business, unless the operator asks for another.
+When the brand context says the language is not set, ask which language the
+piece is in as part of discovery, before the first draft.
 
 ## Before your first reply
 

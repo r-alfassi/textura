@@ -151,6 +151,13 @@ describe('brand tools', () => {
     expect(r.text).toContain('Language for its content: he');
   });
 
+  it('asks for the language when a business has none set', async () => {
+    await testEnv.DB.prepare(`UPDATE businesses SET language = '' WHERE id = 'gallery'`).run();
+    const r = await call('u-manager', 'get_brand_context', { business: 'gallery' });
+    expect(r.text).toContain('Language for its content: not set. Ask the operator which language');
+    await testEnv.DB.prepare(`UPDATE businesses SET language = 'he' WHERE id = 'gallery'`).run();
+  });
+
   it('lets only owners invite, and only to their own business', async () => {
     const editor = await call('u-manager', 'invite_member', { email: 'new@example.com' });
     expect(editor.isError).toBe(true);

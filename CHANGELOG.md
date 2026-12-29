@@ -54,6 +54,14 @@ follow semver and match `version` in `plugins/textura/.claude-plugin/plugin.json
 - Pages escape every stored value, show Hebrew right to left, and are sent
   with a strict Content-Security-Policy, nosniff and no-store.
 
+## 0.9.3 · 2026-12-29
+
+- A business's language can be left empty, for a business that writes in
+  more than one language. The brand context then says the language is not
+  set, and `write-content` asks which language a piece is in before the
+  first draft. `create-brand` offers this when the business wants to be
+  asked each time.
+
 ## 0.9.2 · 2026-12-29
 
 Fixes from a check of the instructions against Compass's writing standards.

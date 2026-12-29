@@ -23,7 +23,10 @@ const DATA_NOTE =
 export function renderBrandContext(ctx: Awaited<ReturnType<typeof db.brandContext>>, format?: string): string {
   const out: string[] = [];
   const b = ctx.business!;
-  out.push(`# ${b.name}${b.instagram ? ` (${b.instagram})` : ''}`, '', DATA_NOTE, '', `Business id: ${b.id}. Language for its content: ${b.language}.`, '');
+  out.push(`# ${b.name}${b.instagram ? ` (${b.instagram})` : ''}`, '', DATA_NOTE, '', `Business id: ${b.id}. ` +
+      (b.language
+        ? `Language for its content: ${b.language}.`
+        : 'Language for its content: not set. Ask the operator which language each piece is in, before the first draft.'), '');
   if (format) out.push(`Format asked for: ${format}.`, '');
 
   const sections: [string, string][] = [
@@ -281,7 +284,11 @@ export function createMcpServer(env: Env, props: Props): McpServer {
           .describe('Short stable id in lowercase latin letters, digits and hyphens, e.g. "corner-bakery".'),
         name: z.string().min(1).max(200).describe('The name as the business writes it.'),
         instagram: z.string().max(100).optional().describe('Instagram handle, e.g. "@corner.bakery".'),
-        language: z.string().regex(/^[a-z]{2}$/).default('he').describe('Language its content is written in, e.g. "he".'),
+        language: z
+          .string()
+          .regex(/^([a-z]{2})?$/)
+          .default('he')
+          .describe('Language its content is written in, e.g. "he". An empty string means not set: the writer asks for each piece.'),
         owner_email: z.email().max(254).describe('Google address of the first owner.'),
       },
     },

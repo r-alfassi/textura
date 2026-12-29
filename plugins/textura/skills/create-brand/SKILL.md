@@ -43,7 +43,8 @@ said as given:
 
 1. **Name:** as the business writes it.
 2. **Language:** the language its content is written in (a two-letter code
-   on the server, such as `he` or `en`).
+   on the server, such as `he` or `en`). When the business writes in more
+   than one language and wants to be asked for each piece, leave it empty.
 3. **Owner:** the Google address of its first owner. Use only an address the
    person gives you in this conversation.
 4. **Instagram handle:** only if they have one; it can stay empty.
