@@ -91,7 +91,16 @@ stay in that skill's folder.
    Cloudflare Workers Builds. A new file in `server/migrations/` has to be
    applied to the remote database separately.
 
-## Install (maintainer, Claude Code)
+## Install
+
+The repository is public, so anyone can add the marketplace without a GitHub
+account: in Claude, Customize, Plugins, Add marketplace, `r-alfassi/textura`.
+The full steps for a content manager, in Hebrew, are in `docs/install-he.md`.
+Installing gives the method only. Signing in to the brand server still needs
+a Google address that a business's owner invited and, while the Google
+sign-in app is in testing mode, that the platform admin added as a test user.
+
+### Maintainers, Claude Code
 
 ```
 /plugin marketplace add r-alfassi/textura
