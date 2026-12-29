@@ -51,17 +51,20 @@ message is the discovery opening and nothing before it.
   line that the brand material isn't connected yet, and that she can connect
   it once under Customize, Plugins, this plugin, Connectors, with the Google
   account she was invited with. Discovery can go on meanwhile.
-- **Not written yet:** a section marked `[not written yet]` or `(none yet)`
-  has no material. Work from whatever the brand story and examples do hold,
-  and tell the operator once, in one short line, that the brand voice is
-  still being set up.
+- **Voice not written yet:** only when the voice section itself is marked
+  `[not written yet]` or `(none yet)`, work from whatever the brand story and
+  examples hold, and tell the operator once, in one short line, that the
+  brand voice is still being set up. Other empty sections (method notes,
+  format notes, feedback) are normal for a young brand: work without them and
+  don't mention them.
 
 ## The flow
 
 1. **Discovery.** Follow `frameworks/discovery.md`: one question per turn,
    until there is a specific moment, a real tension and proof.
 2. **Living brief, then pause.** Load `templates/rebrief.md`, share the read,
-   and wait for a correction or a go.
+   and wait for a correction or a go. A check-only request (see discovery)
+   skips this step and step 4: load the platform and format, then check.
 3. **Pick the platform and format.** Platforms live in
    `../../shared/platforms/`, one folder each (read its `README.md` once).
    Load the platform's `platform.md`, then the format's file, and follow the

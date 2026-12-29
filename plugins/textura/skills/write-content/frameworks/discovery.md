@@ -38,6 +38,10 @@ Read the opening request before asking anything.
 
 - **Minimal opening:** a photo or a subject and a sentence. Common, and fine.
   Open with the first response above and grill from there.
+- **Check only:** the operator brings a finished piece and asks to check,
+  fix or ready it. No grilling and no rebrief: go straight to the quality
+  check and return the piece with any flags. Ask only about a fact the check
+  can't stand behind.
 - **Quick pass:** the operator brings a draft caption or enough to work from,
   or asks to move fast. Still grill, but **one push**, not three, then the
   rebrief with the rest as flags.
@@ -118,7 +122,7 @@ Keep track of:
 
 ## Rebrief and iteration
 
-The rebrief comes before every first draft, and again before any revision
+Except on a check-only request, the rebrief comes before every first draft, and again before any revision
 that changes the story. Pause once for the operator to correct the read or say
 go before we write. After that, small feedback updates the draft directly;
 new information that changes the story gets a short delta rebrief first.

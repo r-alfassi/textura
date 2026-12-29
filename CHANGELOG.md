@@ -28,6 +28,11 @@ follow semver and match `version` in `plugins/textura/.claude-plugin/plugin.json
   write; who it is goes in the story, and readers change content and stress,
   never the voice. Private details about other people, health and money stay
   out of brand documents.
+- The "brand voice is still being set up" line is said only when the voice
+  itself is missing, not when method notes, format notes or feedback are
+  still empty.
+- A check-only request (a finished piece the operator wants checked) skips
+  discovery and the rebrief and goes straight to the quality check.
 
 ## 0.8.1 · 2026-12-29
 
