@@ -3,6 +3,13 @@
 All notable changes to the Textura plugin and its brand server. Versions
 follow semver and match `version` in `plugins/textura/.claude-plugin/plugin.json`.
 
+## Brand server · Markdown in the web view (unreleased)
+
+- The read-only web view at `/app` now shows brand documents with their
+  Markdown formatting: headings, lists, bold, italic, quotes, tables, code
+  and https links. Text is escaped before any formatting, so raw HTML in a
+  document still shows as text.
+
 ## Brand server · read-only web view (unreleased)
 
 - New read-only web view at `/app`: sign in with the same Google account and

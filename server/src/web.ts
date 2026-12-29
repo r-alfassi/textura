@@ -1,3 +1,4 @@
+import { renderMarkdown } from './markdown';
 import { memberships, signIn, webBrand, type FeedbackRow, type Membership, type WebDoc, type WebLesson } from './db';
 import { DOC_KINDS, type Env } from './env';
 import { googleAuthorizeUrl, googleUser, newVerifier } from './google';
@@ -267,7 +268,19 @@ const CSS = `
   .card summary { cursor: pointer; font-weight: 600; }
   .meta { color: #6e6e73; font-size: .85rem; margin: .25rem 0 0; }
   .meta span + span::before { content: " · "; }
-  .text p { white-space: pre-wrap; overflow-wrap: anywhere; margin: .5rem 0; }
+  .text { overflow-wrap: anywhere; }
+  .text p, .text li { margin: .4rem 0; }
+  .text p.plain { white-space: pre-wrap; }
+  .text h3, .text h4, .text h5, .text h6 { margin: 1.1rem 0 .4rem; line-height: 1.3; }
+  .text h3 { font-size: 1.1rem; } .text h4 { font-size: 1rem; } .text h5, .text h6 { font-size: .95rem; }
+  .text ul, .text ol { padding-inline-start: 1.4rem; margin: .4rem 0; }
+  .text blockquote { white-space: normal; margin: .5rem 0; }
+  .text hr { border: 0; border-top: 1px solid #e5e5ea; margin: 1rem 0; }
+  .text pre { background: #f2f2f7; padding: .6rem .8rem; border-radius: .4rem; overflow-x: auto; }
+  .text .table { overflow-x: auto; }
+  .text table { border-collapse: collapse; margin: .5rem 0; font-size: .92rem; }
+  .text th, .text td { border: 1px solid #e5e5ea; padding: .3rem .5rem; text-align: start; vertical-align: top; }
+  .text th { background: #f2f2f7; }
   blockquote { margin: 0; padding-inline-start: .75rem; border-inline-start: 3px solid #c7c7cc; white-space: pre-wrap; overflow-wrap: anywhere; }
   ul.brands { list-style: none; padding: 0; }
   ul.brands a { font-weight: 600; }
@@ -307,7 +320,7 @@ const day = (timestamp: string | null | undefined) => escape((timestamp ?? '').s
 /** Plain text as paragraphs, each with its own direction, so Hebrew reads right to left. */
 function paragraphs(text: string): string {
   const parts = text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-  return parts.map((p) => `<p dir="auto">${escape(p)}</p>`).join('\n');
+  return parts.map((p) => `<p dir="auto" class="plain">${escape(p)}</p>`).join('\n');
 }
 
 function brandListPage(nonce: string, email: string, mine: Membership[]): string {
@@ -350,7 +363,7 @@ function docCard(d: WebDoc): string {
   return `<details class="card">
 <summary dir="auto">${escape(d.title)}</summary>
 <p class="meta"><span>Slug: <code dir="ltr">${escape(d.slug)}</code></span>${source}<span>Versions: ${escape(String(d.version))}</span><span>Updated ${day(d.updated_at)}</span></p>
-<div class="text">${paragraphs(d.body)}</div>
+<div class="text">${renderMarkdown(d.body)}</div>
 </details>`;
 }
 

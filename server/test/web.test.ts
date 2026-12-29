@@ -192,6 +192,19 @@ describe('web view', () => {
     expect(html).toContain('s&#34;&#62;&#60;img src=x&#62;');
   });
 
+  it('renders the markdown of brand documents', async () => {
+    await testEnv.DB.prepare(
+      `INSERT INTO brand_docs (business_id, kind, slug, title, body) VALUES
+       ('web-gallery', 'method_note', 'md-check', 'Rules', '## Hard rules\n\n1. **No** posture?\n2. One idea?\n\n<b>raw</b>')`
+    ).run();
+    const { cookie } = await webSignIn({ sub: 'w-manager', email: 'web-manager@example.com' });
+    const html = await (await get('/app/b/web-gallery', { headers: { Cookie: cookie } })).text();
+    expect(html).toContain('<h4 dir="auto">Hard rules</h4>');
+    expect(html).toContain('<ol dir="auto"><li><strong>No</strong> posture?</li><li>One idea?</li></ol>');
+    expect(html).toContain('&#60;b&#62;raw&#60;/b&#62;');
+    expect(html).not.toContain('<b>raw');
+  });
+
   it('serves no POST, PUT, PATCH or DELETE under /app', async () => {
     const { cookie } = await webSignIn({ sub: 'w-manager', email: 'web-manager@example.com' });
     for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
