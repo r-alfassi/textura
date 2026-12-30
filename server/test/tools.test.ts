@@ -1,5 +1,6 @@
 import { createExecutionContext } from 'cloudflare:test';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { signIn } from '../src/db';
 import { mcpHandler } from '../src/index';
 import { seedBusiness, seedMember, testEnv } from './helpers';
 
@@ -175,6 +176,40 @@ describe('brand tools', () => {
     const r = await call('u-late', 'get_brand_context');
     expect(r.isError).toBe(false);
     expect(r.text).toContain('We speak as a family');
+  });
+
+  it('keeps a removed member out at their next sign-in, until they are invited again', async () => {
+    const user = { sub: 'u-removed', email: 'removed@example.com' };
+    const remove = () => testEnv.DB.prepare(`DELETE FROM members WHERE user_id = 'u-removed' AND business_id = 'gallery'`).run();
+    await call('u-owner', 'invite_member', { email: 'Removed@Example.com' });
+    expect((await signIn(testEnv.DB, user)).map((b) => b.id)).toEqual(['gallery']);
+    await remove();
+    expect(await signIn(testEnv.DB, user)).toEqual([]);
+
+    // Invited again: a member at once, and a second removal holds too, even with no sign-in in between.
+    await call('u-owner', 'invite_member', { email: 'removed@example.com', role: 'owner' });
+    expect(await signIn(testEnv.DB, user)).toMatchObject([{ id: 'gallery', role: 'owner' }]);
+    await remove();
+    await call('u-owner', 'invite_member', { email: 'removed@example.com' });
+    await remove();
+    expect(await signIn(testEnv.DB, user)).toEqual([]);
+  });
+
+  it('keeps a removed member out when they were invited after their first sign-in', async () => {
+    const user = { sub: 'u-known', email: 'known@example.com' };
+    await signIn(testEnv.DB, user);
+    await call('u-owner', 'invite_member', { email: 'known@example.com' });
+    await testEnv.DB.prepare(`DELETE FROM members WHERE user_id = 'u-known'`).run();
+    expect(await signIn(testEnv.DB, user)).toEqual([]);
+  });
+
+  it('honours a new invite to an address whose earlier invite was used by an account that has since changed address', async () => {
+    await call('u-owner', 'invite_member', { email: 'reused@example.com' });
+    await signIn(testEnv.DB, { sub: 'u-moved', email: 'reused@example.com' });
+    await signIn(testEnv.DB, { sub: 'u-moved', email: 'moved@example.com' });
+    await call('u-owner', 'invite_member', { email: 'reused@example.com' });
+    const mine = await signIn(testEnv.DB, { sub: 'u-reused', email: 'reused@example.com' });
+    expect(mine.map((b) => b.id)).toEqual(['gallery']);
   });
 
   it('lets only platform admins open a business', async () => {

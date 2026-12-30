@@ -3,6 +3,12 @@
 All notable changes to the Textura plugin and its brand server. Versions
 follow semver and match `version` in `plugins/textura/.claude-plugin/plugin.json`.
 
+## Brand server · removed members stay out (unreleased)
+
+- An invite works once. Someone removed from a business used to get back in
+  at their next sign-in, because their old invite was applied again. Now
+  they need a new invite.
+
 ## Brand server · viewer design pass (unreleased)
 
 - The web view is called Textura (header and page titles) and keeps the

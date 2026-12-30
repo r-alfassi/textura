@@ -14,7 +14,10 @@ export interface GoogleUser {
   name?: string;
 }
 
-/** Record the user, turn their invites into memberships, and return those memberships. */
+/**
+ * Record the user, turn their unused invites into memberships, and return their memberships.
+ * An invite works once: a used one must not bring back a member who was removed since.
+ */
 export async function signIn(db: D1Database, user: GoogleUser): Promise<Membership[]> {
   await db.batch([
     db
@@ -26,7 +29,7 @@ export async function signIn(db: D1Database, user: GoogleUser): Promise<Membersh
     db
       .prepare(
         `INSERT OR IGNORE INTO members (user_id, business_id, role)
-         SELECT ?1, business_id, role FROM invites WHERE email = ?2 COLLATE NOCASE`
+         SELECT ?1, business_id, role FROM invites WHERE email = ?2 COLLATE NOCASE AND accepted_at IS NULL`
       )
       .bind(user.sub, user.email),
     db
@@ -278,13 +281,17 @@ export async function createBusiness(
   ]);
 }
 
-/** Invite a Google address to a business. If that account already signed in, it becomes a member now. */
+/**
+ * Invite a Google address to a business. If that account already signed in, it becomes a member now
+ * and the invite counts as used; otherwise the invite waits, unused, for its next sign-in.
+ */
 export async function invite(db: D1Database, businessId: string, email: string, role: 'owner' | 'editor') {
   await db.batch([
     db
       .prepare(
-        `INSERT INTO invites (email, business_id, role) VALUES (?1, ?2, ?3)
-         ON CONFLICT(email, business_id) DO UPDATE SET role = excluded.role`
+        `INSERT INTO invites (email, business_id, role, accepted_at)
+         VALUES (?1, ?2, ?3, (SELECT datetime('now') FROM users WHERE email = ?1 COLLATE NOCASE))
+         ON CONFLICT(email, business_id) DO UPDATE SET role = excluded.role, accepted_at = excluded.accepted_at`
       )
       .bind(email, businessId, role),
     db

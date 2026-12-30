@@ -25,7 +25,8 @@ A remote MCP server on Cloudflare Workers, Streamable HTTP, stateless.
 
 - `businesses`: id, name, Instagram handle, language.
 - `users`, `members` (owner or editor), `invites` (an invite becomes a
-  membership at sign-in), `admins` (may open businesses).
+  membership once, so deleting a `members` row is enough to remove someone who
+  has joined; to let them back in, invite them again), `admins` (may open businesses).
 - `brand_docs`: per business, kind `voice`, `audience`, `story`, `example`,
   `format_note` or `method_note`, with a version count.
 - `feedback`: the content manager's explicit words, quoted exactly.
